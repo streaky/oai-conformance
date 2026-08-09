@@ -58,3 +58,26 @@ def test_json_report_is_machine_readable(tmp_path: Path, monkeypatch: pytest.Mon
 
     assert config.output.report.exists()
     assert '"status": "pass"' in config.output.report.read_text(encoding="utf-8")
+
+
+def test_run_contains_unexpected_sdk_stream_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Malformed stream state fails one probe without aborting the remaining corpus."""
+
+    def malformed_stream(_client: object, _config: AppConfig) -> dict[str, object]:
+        message = "'NoneType' object has no attribute 'append'"
+        raise AttributeError(message)
+
+    probes = (
+        Probe("responses.streaming.malformed", "streaming", malformed_stream),
+        Probe("chat.still.runs", "chat", lambda _client, _config: {"completed": True}),
+    )
+    monkeypatch.setattr("oai_lens.runner.PROBES", probes)
+
+    report = run(_config(tmp_path))
+
+    assert [result.status for result in report.results] == ["fail", "pass"]
+    assert report.results[0].error == (
+        "AttributeError: 'NoneType' object has no attribute 'append'"
+    )

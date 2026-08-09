@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import tempfile
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
@@ -22,10 +23,21 @@ def load_reference(path: Path) -> dict[str, Any]:
     return value
 
 
-def write_reference(path: Path, report: RunReport) -> None:
-    """Create a reference set without ever replacing an existing snapshot."""
+def prepare_reference_path(path: Path) -> None:
+    """Create and verify a writable parent before any capture API calls."""
     if path.exists():
         raise ValueError(f"reference path already exists and is immutable: {path}")
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryFile(dir=path.parent):
+            pass
+    except OSError as error:
+        raise ValueError(f"cannot write reference {path}: {error}") from error
+
+
+def write_reference(path: Path, report: RunReport) -> None:
+    """Create a reference set without ever replacing an existing snapshot."""
+    prepare_reference_path(path)
     failed = [result.name for result in report.results if result.status != "pass"]
     if failed:
         raise ValueError(f"cannot capture incomplete reference; unsuccessful probes: {failed}")
@@ -33,6 +45,7 @@ def write_reference(path: Path, report: RunReport) -> None:
         "format_version": 1,
         "captured_at": report.generated_at,
         "provider": "OpenAI",
+        "profile": report.profile,
         "model": report.target["model"],
         "observations": {
             result.name: result.observation
@@ -40,5 +53,7 @@ def write_reference(path: Path, report: RunReport) -> None:
             if result.observation is not None
         },
     }
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    try:
+        path.write_text(json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    except OSError as error:
+        raise ValueError(f"cannot write reference {path}: {error}") from error

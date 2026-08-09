@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-import json
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any, Literal
 
 import httpx
-from openai import APIError, OpenAI
+from openai import OpenAI
 
 from oai_lens.normalize import normalize
 from oai_lens.probes import PROBES, Probe
@@ -41,6 +40,7 @@ class RunReport:
     target: dict[str, str]
     reference: str | None
     results: list[ProbeResult]
+    profile: str = "openai_api"
     exchanges: list[dict[str, Any]] = field(default_factory=list)
 
     def as_dict(self) -> dict[str, Any]:
@@ -56,24 +56,20 @@ class RunReport:
 def _run_probe(client: OpenAI, config: AppConfig, probe: Probe) -> ProbeResult:
     try:
         observation = normalize(probe.run(client, config))
-    except (
-        APIError,
-        AssertionError,
-        ValueError,
-        TypeError,
-        RuntimeError,
-        json.JSONDecodeError,
-    ) as error:
+    except Exception as error:  # noqa: BLE001 - a malformed server response may crash the SDK
         return ProbeResult(
             probe.name, probe.suite, "fail", error=f"{type(error).__name__}: {error}"
         )
     return ProbeResult(probe.name, probe.suite, "pass", observation=observation)
 
 
-def run(
+def run(  # noqa: PLR0913 - optional execution adapters keep the ordinary path simple
     config: AppConfig,
     reference: dict[str, Any] | None = None,
     default_headers: dict[str, str] | None = None,
+    probes: tuple[Probe, ...] | None = None,
+    transport: httpx.BaseTransport | None = None,
+    profile: str = "openai_api",
 ) -> RunReport:
     """Run every registered probe against a configured target."""
     recorder = WireRecorder()
@@ -81,7 +77,8 @@ def run(
         event_hooks={
             "request": [recorder.on_request],
             "response": [recorder.on_response],
-        }
+        },
+        transport=transport,
     )
     client = OpenAI(
         base_url=config.target.base_url,
@@ -90,8 +87,9 @@ def run(
         default_headers=default_headers,
         http_client=http_client,
     )
+    selected_probes = PROBES if probes is None else probes
     try:
-        results = [_run_probe(client, config, probe) for probe in PROBES]
+        results = [_run_probe(client, config, probe) for probe in selected_probes]
     finally:
         client.close()
     if reference is not None:
@@ -112,5 +110,6 @@ def run(
         target={"base_url": config.target.base_url, "model": config.target.model},
         reference=str(config.reference) if config.reference else None,
         results=results,
+        profile=profile,
         exchanges=recorder.exchanges,
     )

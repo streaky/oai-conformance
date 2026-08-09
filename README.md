@@ -58,25 +58,40 @@ capture:
   model: gpt-5.2-codex
 ```
 
-The `capture` target runs locally through the uv-managed environment because Codex
-OAuth credentials remain on the host. `auto` uses `OPENAI_API_KEY` when it is set,
-then falls back to the existing Codex ChatGPT login:
+The `capture` target runs locally through the uv-managed environment because OAuth
+credentials remain on the host. `auto` uses `OPENAI_API_KEY` when it is set, then
+falls back to the oai-lens ChatGPT login:
 
 ```console
 # OpenAI Platform API key with capture.auth: auto or api_key
 OPENAI_API_KEY=... make capture
 
 # ChatGPT Plus/Pro/Codex subscription with capture.auth: auto or codex_oauth
-codex login
+uv run oai-lens login
 make capture
 ```
 
-API-key capture uses `https://api.openai.com/v1`.
-Codex capture asks `codex app-server` to refresh its managed OAuth token, reads the
-token from `${CODEX_HOME:-~/.codex}/auth.json`, and calls
-`https://chatgpt.com/backend-api/codex` with the required account header. Access
-and refresh tokens are never written to reports, references, command arguments, or
-logs. The Codex CLI must be installed on the host.
+`oai-lens login` implements the ChatGPT PKCE flow directly; the Codex CLI is not
+required. It prints an authorization URL, then asks for the complete localhost
+callback URL. This also works on a headless or remote server: open the URL on your
+workstation, complete login, copy the final URL from the browser address bar (the
+localhost page may fail to load), and paste it into the remote terminal. Use
+`--no-browser` to suppress the attempt to open a browser on the server.
+
+API-key capture sends the corpus directly to `https://api.openai.com/v1`. ChatGPT
+capture calls `https://chatgpt.com/backend-api/codex` with the required account
+header through an in-process compatibility transport. The transport converts
+string inputs to list form, aggregates mandatory upstream streams for non-streaming
+calls, forces `store: false`, reconstructs tool continuations without server-side
+storage, and presents Chat Completions over the Responses backend. The unchanged
+seven-probe OpenAI SDK corpus therefore produces a complete OpenAI-shaped reference
+automatically. These translated references carry `"profile": "codex_translated"`;
+direct API-key references carry `"profile": "openai_api"` so their provenance is
+never ambiguous.
+
+OAuth credentials are stored with mode `0600` at
+`${OAI_LENS_AUTH_FILE:-~/.config/oai-lens/auth.json}` and refreshed automatically.
+They are never written to reports, references, command arguments, or logs.
 
 The default output is `references/openai/YYYY-MM-DD.json`; override it with
 `CAPTURE_OUTPUT=path`. Published snapshots are immutable, and capture refuses to
@@ -110,3 +125,12 @@ uv run oai-lens --config config.yaml test
 ## Current scope
 
 This first version provides the core execution model, seven SDK-level probes that always run, deterministic normalization, immutable capture, offline comparison metadata, text output, JSON reports, and a non-root container. The corpus is intentionally small and universal. Future probes should encode externally observable contracts found in real implementations, not implementation-specific assumptions.
+
+The long-term target is first-class support for two intentionally distinct compatibility
+profiles: the classic public OpenAI API and the ChatGPT subscription-backed Codex
+protocol. A server will be testable against either profile explicitly, with each
+profile retaining its own request rules, supported capabilities, reference captures,
+and expected wire behaviour rather than being reduced to a misleading common subset.
+The current `codex_translated` capture is a bridge that produces OpenAI-shaped reference
+data from a subscription model; it remains labeled separately from direct `openai_api`
+captures while native Codex-profile candidate testing is developed.

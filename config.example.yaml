@@ -7,8 +7,9 @@ target:
   timeout_seconds: 30
 
 capture:
-  # auto uses OPENAI_API_KEY when set, otherwise an existing `codex login`.
-  # Explicit alternatives: api_key, codex_oauth
+  # auto uses OPENAI_API_KEY when set, otherwise credentials from `oai-lens login`.
+  # Explicit alternatives: api_key, codex_oauth.
+  # OAuth capture automatically translates the Codex backend into the full API corpus.
   auth: auto
   model: gpt-5.6-terra
 

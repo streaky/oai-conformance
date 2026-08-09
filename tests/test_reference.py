@@ -55,3 +55,18 @@ def test_reference_output_contains_no_credentials(tmp_path: Path) -> None:
     document = json.loads(path.read_text(encoding="utf-8"))
 
     assert "api_key" not in json.dumps(document)
+
+
+def test_reference_directory_write_error_is_actionable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An unwritable output parent is reported without leaking a traceback."""
+    path = tmp_path / "missing" / "reference.json"
+
+    def deny_mkdir(_path: Path, **_kwargs: object) -> None:
+        raise PermissionError(13, "Permission denied", str(path.parent))
+
+    monkeypatch.setattr(Path, "mkdir", deny_mkdir)
+
+    with pytest.raises(ValueError, match=r"cannot write reference.*Permission denied"):
+        write_reference(path, _report())

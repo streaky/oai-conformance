@@ -27,8 +27,9 @@ class Probe:
 def _responses_core(client: OpenAI, config: AppConfig) -> dict[str, Any]:
     response = client.responses.create(
         model=config.target.model,
-        input="Reply with only: OK",
+        input=[{"role": "user", "content": "Reply with only: OK"}],
         max_output_tokens=16,
+        store=False,
     )
     if not response.id or response.object != "response":
         raise AssertionError("SDK response lacks a valid id or object discriminator")
@@ -46,6 +47,7 @@ def _responses_messages(client: OpenAI, config: AppConfig) -> dict[str, Any]:
         model=config.target.model,
         input=[{"role": "user", "content": "Reply with only: YES"}],
         max_output_tokens=16,
+        store=False,
     )
     if not response.output_text:
         raise AssertionError("message-style input produced no output text")
@@ -57,8 +59,9 @@ def _responses_stream(client: OpenAI, config: AppConfig) -> dict[str, Any]:
     deltas: list[str] = []
     with client.responses.stream(
         model=config.target.model,
-        input="Reply with only: OK",
+        input=[{"role": "user", "content": "Reply with only: OK"}],
         max_output_tokens=16,
+        store=False,
     ) as stream:
         for event in stream:
             event_types.append(event.type)
@@ -101,10 +104,11 @@ def _tools_lifecycle(client: OpenAI, config: AppConfig) -> dict[str, Any]:
     }
     first = client.responses.create(
         model=config.target.model,
-        input="Use get_color for the sky.",
+        input=[{"role": "user", "content": "Use get_color for the sky."}],
         tools=[tool],
         tool_choice={"type": "function", "name": "get_color"},
         max_output_tokens=64,
+        store=False,
     )
     call = _find_function_call(first)
     arguments = json.loads(call.arguments)
@@ -116,6 +120,7 @@ def _tools_lifecycle(client: OpenAI, config: AppConfig) -> dict[str, Any]:
         input=[{"type": "function_call_output", "call_id": call.call_id, "output": "blue"}],
         tools=[tool],
         max_output_tokens=32,
+        store=False,
     )
     if not second.output_text:
         raise AssertionError("model did not continue after function output")
@@ -129,9 +134,13 @@ def _tools_lifecycle(client: OpenAI, config: AppConfig) -> dict[str, Any]:
 
 def _vision_data_url(client: OpenAI, config: AppConfig) -> dict[str, Any]:
     image = (
-        "data:image/svg+xml;base64,"
-        "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIg"
-        "aGVpZ2h0PSI2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiBmaWxsPSJyZWQiLz48L3N2Zz4="
+        "data:image/png;base64,"
+        "iVBORw0KGgoAAAANSUhEUgAAAEAAAABAAQMAAACQp+OdAAAAIGNIUk0AAHomAACAhAAA+gAAAIDo"
+        "AAB1MAAA6mAAADqYAAAXcJy6UTwAAAAGUExURf8AAP///0EdNBEAAAABYktHRAH/Ai3eAAAAB3RJ"
+        "TUUH6ggJBBsN5v2J9AAAACV0RVh0ZGF0ZTpjcmVhdGUAMjAyNi0wOC0wOVQwNDoyNzoxMyswMDow"
+        "MC38/QQAAAAldEVYdGRhdGU6bW9kaWZ5ADIwMjYtMDgtMDlUMDQ6Mjc6MTMrMDA6MDBcoUW4AAAA"
+        "KHRFWHRkYXRlOnRpbWVzdGFtcAAyMDI2LTA4LTA5VDA0OjI3OjEzKzAwOjAwC7RkZwAAAA9JREFU"
+        "KM9jYBgFo4B8AAACQAABjMWrdwAAAABJRU5ErkJggg=="
     )
     response = client.responses.create(
         model=config.target.model,
@@ -145,6 +154,7 @@ def _vision_data_url(client: OpenAI, config: AppConfig) -> dict[str, Any]:
             }
         ],
         max_output_tokens=16,
+        store=False,
     )
     text = response.output_text.lower()
     if "red" not in text:

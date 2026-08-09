@@ -1,0 +1,157 @@
+{
+  "captured_at": "2026-08-09T04:45:40.970827+00:00",
+  "format_version": 1,
+  "model": "gpt-5.6-terra",
+  "observations": {
+    "chat.core.messages": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "content": "OK",
+            "role": "assistant"
+          }
+        }
+      ],
+      "created": "<timestamp>",
+      "id": "<id>",
+      "model": "gpt-5.6-terra",
+      "object": "chat.completion",
+      "usage": {
+        "input_tokens": 19,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 5,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 24
+      }
+    },
+    "chat.streaming.lifecycle": {
+      "chunk_count": 2,
+      "finish_reason": "stop"
+    },
+    "responses.core.message_input": {
+      "has_text": true,
+      "object": "response",
+      "status": "completed"
+    },
+    "responses.core.simple_text": {
+      "background": false,
+      "completed_at": "<timestamp>",
+      "created_at": "<timestamp>",
+      "frequency_penalty": 0.0,
+      "id": "<id>",
+      "metadata": {},
+      "model": "gpt-5.6-terra",
+      "object": "response",
+      "output": [
+        {
+          "content": [
+            {
+              "annotations": [],
+              "logprobs": [],
+              "text": "OK",
+              "type": "output_text"
+            }
+          ],
+          "id": "<id>",
+          "phase": "final_answer",
+          "role": "assistant",
+          "status": "completed",
+          "type": "message"
+        }
+      ],
+      "parallel_tool_calls": true,
+      "presence_penalty": 0.0,
+      "prompt_cache_key": "<prompt_cache_key>",
+      "prompt_cache_retention": "24h",
+      "reasoning": {
+        "context": "all_turns",
+        "effort": "medium",
+        "mode": "standard"
+      },
+      "safety_identifier": "<safety_identifier>",
+      "service_tier": "default",
+      "status": "completed",
+      "store": false,
+      "temperature": 1.0,
+      "text": {
+        "format": {
+          "type": "text"
+        },
+        "verbosity": "medium"
+      },
+      "tool_choice": "auto",
+      "tool_usage": {
+        "image_gen": {
+          "input_tokens": 0,
+          "input_tokens_details": {
+            "image_tokens": 0,
+            "text_tokens": 0
+          },
+          "output_tokens": 0,
+          "output_tokens_details": {
+            "image_tokens": 0,
+            "text_tokens": 0
+          },
+          "total_tokens": 0
+        },
+        "web_search": {
+          "num_requests": 0
+        }
+      },
+      "tools": [],
+      "top_logprobs": 0,
+      "top_p": 0.98,
+      "truncation": "disabled",
+      "usage": {
+        "input_tokens": 11,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 5,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 16
+      }
+    },
+    "responses.streaming.lifecycle": {
+      "delta_count": 1,
+      "event_types": [
+        "response.created",
+        "response.in_progress",
+        "response.output_item.added",
+        "response.content_part.added",
+        "response.output_text.delta",
+        "response.output_text.done",
+        "response.content_part.done",
+        "response.output_item.done",
+        "response.completed"
+      ],
+      "status": "completed"
+    },
+    "tools.call_result_continuation": {
+      "arguments": {
+        "object": "sky"
+      },
+      "call_id": "<call_id>",
+      "continued": true,
+      "name": "get_color"
+    },
+    "vision.data_url": {
+      "expected_concepts": [
+        "red"
+      ],
+      "matched": true
+    }
+  },
+  "profile": "codex_translated",
+  "provider": "OpenAI"
+}

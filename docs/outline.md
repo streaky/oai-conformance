@@ -100,6 +100,26 @@ behaviour
 
 Normal candidate testing must not require live access to OpenAI.
 
+### Compatibility profiles
+
+The mature framework should fully support two deliberately distinct targets:
+
+- the classic public OpenAI API used with platform API models;
+- the ChatGPT subscription-backed Codex protocol used by Codex clients and models.
+
+These are compatibility profiles, not authentication aliases. They may differ in
+accepted request fields, streaming requirements, endpoint availability, continuation
+semantics, and observable response events. Candidate testing should therefore require
+or select an explicit profile and run that profile's corpus against its matching
+reference behaviour.
+
+The framework must not blur the profiles into a lowest-common-denominator definition
+of “OpenAI compatible.” Reports and reference metadata should identify the selected
+profile, and a server should be independently testable for classic OpenAI API
+compatibility, subscription Codex compatibility, or both. Translation may be used to
+capture or bridge behaviour, but translated observations must retain distinct
+provenance and must not be presented as native wire behaviour.
+
 ---
 
 ## 4. Reference Capture
@@ -153,6 +173,7 @@ For example:
 ```yaml
 reference:
   provider: openai
+  profile: openai_api
   captured_at: 2026-08-08T21:33:00Z
 
 framework:

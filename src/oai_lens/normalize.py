@@ -5,7 +5,14 @@ from __future__ import annotations
 import re
 from typing import Any
 
-_ID_KEYS = {"id", "call_id", "item_id", "response_id"}
+_ID_KEYS = {
+    "call_id",
+    "id",
+    "item_id",
+    "prompt_cache_key",
+    "response_id",
+    "safety_identifier",
+}
 _TIME_KEYS = {"created_at", "completed_at", "created", "timestamp"}
 _ID_PATTERN = re.compile(r"^(?:resp|chatcmpl|call|msg|item|fc)_[A-Za-z0-9_-]+$")
 
