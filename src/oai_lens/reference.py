@@ -1,0 +1,44 @@
+"""Read and create immutable normalized reference sets."""
+
+from __future__ import annotations
+
+import json
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from oai_lens.runner import RunReport
+
+
+def load_reference(path: Path) -> dict[str, Any]:
+    """Load a reference JSON document."""
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise ValueError(f"cannot load reference {path}: {error}") from error
+    if not isinstance(value, dict) or value.get("format_version") != 1:
+        raise ValueError(f"unsupported reference format in {path}")
+    return value
+
+
+def write_reference(path: Path, report: RunReport) -> None:
+    """Create a reference set without ever replacing an existing snapshot."""
+    if path.exists():
+        raise ValueError(f"reference path already exists and is immutable: {path}")
+    failed = [result.name for result in report.results if result.status != "pass"]
+    if failed:
+        raise ValueError(f"cannot capture incomplete reference; unsuccessful probes: {failed}")
+    document = {
+        "format_version": 1,
+        "captured_at": report.generated_at,
+        "provider": "OpenAI",
+        "model": report.target["model"],
+        "observations": {
+            result.name: result.observation
+            for result in report.results
+            if result.observation is not None
+        },
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8")

@@ -1,0 +1,11 @@
+services:
+  oai-lens:
+    build: .
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./config.yaml:/config/config.yaml:ro
+      - ./reports:/output
+      - ./references:/references:ro
+    environment:
+      CANDIDATE_API_KEY: ${CANDIDATE_API_KEY:-}

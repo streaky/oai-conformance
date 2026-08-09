@@ -1,0 +1,60 @@
+"""Behavioral tests for exhaustive probe execution and reporting."""
+
+from pathlib import Path
+
+import pytest
+
+from oai_lens.config import AppConfig
+from oai_lens.probes import Probe
+from oai_lens.report import render_text, write_json
+from oai_lens.runner import run
+
+
+def _config(tmp_path: Path) -> AppConfig:
+    return AppConfig.model_validate(
+        {
+            "target": {"base_url": "http://example.test/v1", "model": "demo"},
+            "output": {"report": tmp_path / "report.json"},
+        }
+    )
+
+
+def test_run_executes_every_registered_probe(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Failures in any suite are retained and make the report fail."""
+
+    def fail_probe(_client: object, _config: AppConfig) -> dict[str, object]:
+        message = "observable mismatch"
+        raise AssertionError(message)
+
+    probes = (
+        Probe("responses.failure", "responses", fail_probe),
+        Probe("vision.pass", "vision", lambda _client, _config: {"matched": True}),
+    )
+    monkeypatch.setattr("oai_lens.runner.PROBES", probes)
+
+    report = run(_config(tmp_path))
+
+    assert [result.status for result in report.results] == ["fail", "pass"]
+    assert report.failed
+    rendered = render_text(report)
+    assert "observable mismatch" in rendered
+    assert "Vision" in rendered
+
+
+def test_json_report_is_machine_readable(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A passing observation is retained in the report artifact."""
+    probe = Probe(
+        "responses.pass",
+        "responses",
+        lambda _client, _config: {"status": "completed"},
+    )
+    monkeypatch.setattr("oai_lens.runner.PROBES", (probe,))
+    config = _config(tmp_path)
+
+    report = run(config)
+    write_json(report, config.output.report)
+
+    assert config.output.report.exists()
+    assert '"status": "pass"' in config.output.report.read_text(encoding="utf-8")
