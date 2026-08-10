@@ -1,0 +1,568 @@
+{
+  "captured_at": "2026-08-10T13:38:20.944194+00:00",
+  "format_version": 1,
+  "model": "gpt-5.6-luna",
+  "observations": {
+    "chat.context.long_cached": {
+      "finish_reasons": [
+        "stop",
+        "stop"
+      ],
+      "fixture_records": 1024,
+      "matched": [
+        true,
+        true
+      ],
+      "usage": [
+        {
+          "counts": {
+            "completion_tokens": 25,
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": 0,
+              "audio_tokens": 0,
+              "reasoning_tokens": 6,
+              "rejected_prediction_tokens": 0
+            },
+            "prompt_tokens": 14378,
+            "prompt_tokens_details": {
+              "audio_tokens": 0,
+              "cache_write_tokens": 0,
+              "cached_tokens": 14375
+            },
+            "total_tokens": 14403
+          },
+          "invariants": {
+            "input_details_within_total": true,
+            "non_negative": true,
+            "output_details_within_total": true,
+            "total_consistent": true
+          },
+          "ratios": {
+            "cached_input": 0.9997913478926137,
+            "cached_overall": 0.9980559605637714
+          }
+        },
+        {
+          "counts": {
+            "completion_tokens": 13,
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": 0,
+              "audio_tokens": 0,
+              "reasoning_tokens": 0,
+              "rejected_prediction_tokens": 0
+            },
+            "prompt_tokens": 14378,
+            "prompt_tokens_details": {
+              "audio_tokens": 0,
+              "cache_write_tokens": 0,
+              "cached_tokens": 14375
+            },
+            "total_tokens": 14391
+          },
+          "invariants": {
+            "input_details_within_total": true,
+            "non_negative": true,
+            "output_details_within_total": true,
+            "total_consistent": true
+          },
+          "ratios": {
+            "cached_input": 0.9997913478926137,
+            "cached_overall": 0.9988881940101453
+          }
+        }
+      ]
+    },
+    "chat.core.messages": {
+      "finish_reasons": [
+        "stop"
+      ],
+      "has_text": true,
+      "object": "chat.completion",
+      "usage": [
+        {
+          "counts": {
+            "completion_tokens": 4,
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": 0,
+              "audio_tokens": 0,
+              "reasoning_tokens": 0,
+              "rejected_prediction_tokens": 0
+            },
+            "prompt_tokens": 19,
+            "prompt_tokens_details": {
+              "audio_tokens": 0,
+              "cache_write_tokens": 0,
+              "cached_tokens": 0
+            },
+            "total_tokens": 23
+          },
+          "invariants": {
+            "input_details_within_total": true,
+            "non_negative": true,
+            "output_details_within_total": true,
+            "total_consistent": true
+          },
+          "ratios": {
+            "cached_input": 0.0,
+            "cached_overall": 0.0
+          }
+        }
+      ]
+    },
+    "chat.streaming.lifecycle": {
+      "chunk_count": 4,
+      "finish_reason": "stop",
+      "usage": [
+        {
+          "counts": {
+            "completion_tokens": 4,
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": 0,
+              "audio_tokens": 0,
+              "reasoning_tokens": 0,
+              "rejected_prediction_tokens": 0
+            },
+            "prompt_tokens": 11,
+            "prompt_tokens_details": {
+              "audio_tokens": 0,
+              "cache_write_tokens": 0,
+              "cached_tokens": 0
+            },
+            "total_tokens": 15
+          },
+          "invariants": {
+            "input_details_within_total": true,
+            "non_negative": true,
+            "output_details_within_total": true,
+            "total_consistent": true
+          },
+          "ratios": {
+            "cached_input": 0.0,
+            "cached_overall": 0.0
+          }
+        }
+      ]
+    },
+    "responses.context.long_cached": {
+      "fixture_records": 1024,
+      "matched": [
+        true,
+        true
+      ],
+      "statuses": [
+        "completed",
+        "completed"
+      ],
+      "usage": [
+        {
+          "counts": {
+            "input_tokens": 14378,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 14375
+            },
+            "output_tokens": 26,
+            "output_tokens_details": {
+              "reasoning_tokens": 10
+            },
+            "total_tokens": 14404
+          },
+          "invariants": {
+            "input_details_within_total": true,
+            "non_negative": true,
+            "output_details_within_total": true,
+            "total_consistent": true
+          },
+          "ratios": {
+            "cached_input": 0.9997913478926137,
+            "cached_overall": 0.9979866703693419
+          }
+        },
+        {
+          "counts": {
+            "input_tokens": 14378,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 14375
+            },
+            "output_tokens": 39,
+            "output_tokens_details": {
+              "reasoning_tokens": 23
+            },
+            "total_tokens": 14417
+          },
+          "invariants": {
+            "input_details_within_total": true,
+            "non_negative": true,
+            "output_details_within_total": true,
+            "total_consistent": true
+          },
+          "ratios": {
+            "cached_input": 0.9997913478926137,
+            "cached_overall": 0.997086772560172
+          }
+        }
+      ]
+    },
+    "responses.core.message_input": {
+      "has_text": true,
+      "object": "response",
+      "status": "completed",
+      "usage": [
+        {
+          "counts": {
+            "input_tokens": 11,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 0
+            },
+            "output_tokens": 5,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 16
+          },
+          "invariants": {
+            "input_details_within_total": true,
+            "non_negative": true,
+            "output_details_within_total": true,
+            "total_consistent": true
+          },
+          "ratios": {
+            "cached_input": 0.0,
+            "cached_overall": 0.0
+          }
+        }
+      ]
+    },
+    "responses.core.simple_text": {
+      "has_output": true,
+      "object": "response",
+      "status": "completed",
+      "usage": [
+        {
+          "counts": {
+            "input_tokens": 11,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 0
+            },
+            "output_tokens": 5,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 16
+          },
+          "invariants": {
+            "input_details_within_total": true,
+            "non_negative": true,
+            "output_details_within_total": true,
+            "total_consistent": true
+          },
+          "ratios": {
+            "cached_input": 0.0,
+            "cached_overall": 0.0
+          }
+        }
+      ]
+    },
+    "responses.streaming.lifecycle": {
+      "delta_count": 1,
+      "event_types": [
+        "response.created",
+        "response.in_progress",
+        "response.output_item.added",
+        "response.content_part.added",
+        "response.output_text.delta",
+        "response.output_text.done",
+        "response.content_part.done",
+        "response.output_item.done",
+        "response.completed"
+      ],
+      "status": "completed",
+      "usage": [
+        {
+          "counts": {
+            "input_tokens": 11,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 0
+            },
+            "output_tokens": 5,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 16
+          },
+          "invariants": {
+            "input_details_within_total": true,
+            "non_negative": true,
+            "output_details_within_total": true,
+            "total_consistent": true
+          },
+          "ratios": {
+            "cached_input": 0.0,
+            "cached_overall": 0.0
+          }
+        }
+      ]
+    },
+    "tools.call_result_continuation": {
+      "arguments_valid": true,
+      "continued": true,
+      "name": "get_color",
+      "usage": [
+        {
+          "counts": {
+            "input_tokens": 49,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 0
+            },
+            "output_tokens": 18,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 67
+          },
+          "invariants": {
+            "input_details_within_total": true,
+            "non_negative": true,
+            "output_details_within_total": true,
+            "total_consistent": true
+          },
+          "ratios": {
+            "cached_input": 0.0,
+            "cached_overall": 0.0
+          }
+        },
+        {
+          "counts": {
+            "input_tokens": 79,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 0
+            },
+            "output_tokens": 9,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 88
+          },
+          "invariants": {
+            "input_details_within_total": true,
+            "non_negative": true,
+            "output_details_within_total": true,
+            "total_consistent": true
+          },
+          "ratios": {
+            "cached_input": 0.0,
+            "cached_overall": 0.0
+          }
+        }
+      ]
+    },
+    "tools.container.generated_javascript": {
+      "call_statuses": [
+        "completed"
+      ],
+      "environment_types": [
+        "container_reference"
+      ],
+      "item_types": [
+        "shell_call",
+        "shell_call_output",
+        "reasoning",
+        "message"
+      ],
+      "matched": true,
+      "usage": [
+        {
+          "counts": {
+            "input_tokens": 919,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 0
+            },
+            "output_tokens": 237,
+            "output_tokens_details": {
+              "reasoning_tokens": 175
+            },
+            "total_tokens": 1156
+          },
+          "invariants": {
+            "input_details_within_total": true,
+            "non_negative": true,
+            "output_details_within_total": true,
+            "total_consistent": true
+          },
+          "ratios": {
+            "cached_input": 0.0,
+            "cached_overall": 0.0
+          }
+        }
+      ]
+    },
+    "tools.container.shell": {
+      "call_statuses": [
+        "completed"
+      ],
+      "environment_types": [
+        "container_reference"
+      ],
+      "item_types": [
+        "shell_call",
+        "shell_call_output",
+        "message"
+      ],
+      "matched": true,
+      "usage": [
+        {
+          "counts": {
+            "input_tokens": 766,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 0
+            },
+            "output_tokens": 47,
+            "output_tokens_details": {
+              "reasoning_tokens": 38
+            },
+            "total_tokens": 813
+          },
+          "invariants": {
+            "input_details_within_total": true,
+            "non_negative": true,
+            "output_details_within_total": true,
+            "total_consistent": true
+          },
+          "ratios": {
+            "cached_input": 0.0,
+            "cached_overall": 0.0
+          }
+        }
+      ]
+    },
+    "tools.file_search.lifecycle": {
+      "annotation_types": [
+        "file_citation"
+      ],
+      "call_statuses": [
+        "completed"
+      ],
+      "index_status": "completed",
+      "item_types": [
+        "file_search_call",
+        "message"
+      ],
+      "matched": true,
+      "result_counts": [
+        1
+      ],
+      "usage": [
+        {
+          "counts": {
+            "input_tokens": 2068,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 1349
+            },
+            "output_tokens": 73,
+            "output_tokens_details": {
+              "reasoning_tokens": 33
+            },
+            "total_tokens": 2141
+          },
+          "invariants": {
+            "input_details_within_total": true,
+            "non_negative": true,
+            "output_details_within_total": true,
+            "total_consistent": true
+          },
+          "ratios": {
+            "cached_input": 0.652321083172147,
+            "cached_overall": 0.6300794021485288
+          }
+        }
+      ]
+    },
+    "tools.web_search.lifecycle": {
+      "annotation_types": [
+        "url_citation"
+      ],
+      "call_statuses": [
+        "completed"
+      ],
+      "expected_concepts": [
+        "example.com",
+        "example.net",
+        "example.org"
+      ],
+      "item_types": [
+        "web_search_call",
+        "message"
+      ],
+      "matched": true,
+      "usage": [
+        {
+          "counts": {
+            "input_tokens": 8574,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 4305
+            },
+            "output_tokens": 65,
+            "output_tokens_details": {
+              "reasoning_tokens": 37
+            },
+            "total_tokens": 8639
+          },
+          "invariants": {
+            "input_details_within_total": true,
+            "non_negative": true,
+            "output_details_within_total": true,
+            "total_consistent": true
+          },
+          "ratios": {
+            "cached_input": 0.5020993701889434,
+            "cached_overall": 0.4983215649959486
+          }
+        }
+      ]
+    },
+    "vision.data_url": {
+      "expected_concepts": [
+        "red"
+      ],
+      "matched": true,
+      "usage": [
+        {
+          "counts": {
+            "input_tokens": 18,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 0
+            },
+            "output_tokens": 5,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 23
+          },
+          "invariants": {
+            "input_details_within_total": true,
+            "non_negative": true,
+            "output_details_within_total": true,
+            "total_consistent": true
+          },
+          "ratios": {
+            "cached_input": 0.0,
+            "cached_overall": 0.0
+          }
+        }
+      ]
+    }
+  },
+  "profile": "openai_api",
+  "provider": "OpenAI"
+}

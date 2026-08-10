@@ -38,11 +38,12 @@ Candidate credentials are independent from OpenAI credentials. Set `target.api_k
 
 Configuration is strict: unknown keys are errors. See [`config.example.yaml`](config.example.yaml) for every current setting. Every invocation runs all v1 suites:
 
-- `responses`: simple text and message-style Responses API calls;
-- `streaming`: Responses SSE lifecycle, deltas, and terminal state;
-- `tools`: forced function call plus result/continuation lifecycle;
+- `responses`: core calls plus a repeated longer-context/cache-accounting probe;
+- `streaming`: Responses SSE lifecycle, deltas, terminal state, and usage;
+- `tools`: function continuation, web search, hosted shell/container execution,
+  generated JavaScript execution, and file search with temporary resource cleanup;
 - `vision`: deterministic data-URL image input and concept assertion;
-- `chat`: Chat Completions messages and streaming lifecycle.
+- `chat`: messages, streaming lifecycle, and a repeated longer-context/cache probe.
 
 Every ordinary call targets only `target.base_url`. Live OpenAI access is used exclusively by `capture`.
 
@@ -55,7 +56,9 @@ candidate target:
 capture:
   # auto, api_key, or codex_oauth
   auth: auto
-  model: gpt-5.2-codex
+  model: gpt-5.6-luna
+  # Captures are not latency-sensitive.
+  service_tier: flex
 ```
 
 The `capture` target runs locally through the uv-managed environment because OAuth
@@ -78,16 +81,21 @@ workstation, complete login, copy the final URL from the browser address bar (th
 localhost page may fail to load), and paste it into the remote terminal. Use
 `--no-browser` to suppress the attempt to open a browser on the server.
 
-API-key capture sends the corpus directly to `https://api.openai.com/v1`. ChatGPT
-capture calls `https://chatgpt.com/backend-api/codex` with the required account
-header through an in-process compatibility transport. The transport converts
-string inputs to list form, aggregates mandatory upstream streams for non-streaming
-calls, forces `store: false`, reconstructs tool continuations without server-side
-storage, and presents Chat Completions over the Responses backend. The unchanged
-seven-probe OpenAI SDK corpus therefore produces a complete OpenAI-shaped reference
-automatically. These translated references carry `"profile": "codex_translated"`;
-direct API-key references carry `"profile": "openai_api"` so their provenance is
-never ambiguous.
+API-key capture sends the complete corpus directly to `https://api.openai.com/v1`.
+It uses the configured processing tier; the example and default are `flex` because
+reference capture is not latency-sensitive. Hosted-tool probes may create temporary
+files, vector stores, and containers; corpus-owned file and vector-store resources
+are deleted before the probe returns, including after response failures.
+
+ChatGPT capture calls `https://chatgpt.com/backend-api/codex` with the required account
+header through an in-process compatibility transport. The transport converts string
+inputs to list form, aggregates mandatory upstream streams for non-streaming calls,
+forces `store: false`, reconstructs function-tool continuations without server-side
+storage, and presents Chat Completions over the Responses backend. A translated
+capture remains limited to capabilities exposed by that Codex endpoint; hosted-tool
+and resource APIs may therefore require direct API-key capture. Translated references
+carry `"profile": "codex_translated"`; direct API-key references carry
+`"profile": "openai_api"` so their provenance is never ambiguous.
 
 OAuth credentials are stored with mode `0600` at
 `${OAI_LENS_AUTH_FILE:-~/.config/oai-lens/auth.json}` and refreshed automatically.
@@ -124,7 +132,12 @@ uv run oai-lens --config config.yaml test
 
 ## Current scope
 
-This first version provides the core execution model, seven SDK-level probes that always run, deterministic normalization, immutable capture, offline comparison metadata, text output, JSON reports, and a non-root container. The corpus is intentionally small and universal. Future probes should encode externally observable contracts found in real implementations, not implementation-specific assumptions.
+The corpus currently contains thirteen independently reported SDK-level probes spanning
+core Responses and Chat Completions, streaming, longer context and cache accounting,
+function continuation, hosted web/container/file tools, generated JavaScript execution,
+and vision input. Reports preserve complete usage-detail schemas and derive non-negative,
+total-consistency, detail-bound, and cached-token-ratio observations without requiring
+candidate token counts to exactly equal OpenAI's tokenizer-dependent counts.
 
 The long-term target is first-class support for two intentionally distinct compatibility
 profiles: the classic public OpenAI API and the ChatGPT subscription-backed Codex

@@ -44,6 +44,7 @@ def _capture_config(config: AppConfig, base_url: str, api_key: str) -> AppConfig
         "model": config.capture.model,
         "api_key": api_key,
         "timeout_seconds": config.target.timeout_seconds,
+        "service_tier": config.capture.service_tier,
     }
     return AppConfig.model_validate(document)
 

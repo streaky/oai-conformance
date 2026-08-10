@@ -63,3 +63,24 @@ def test_recorder_preserves_complete_sse_body() -> None:
         "encoding": "text",
         "value": stream,
     }
+
+
+def test_recorder_buffers_streamed_upload_without_consuming_it() -> None:
+    """Multipart-style streamed request bodies remain recordable and sendable."""
+    recorder = WireRecorder()
+    request = httpx.Request(
+        "POST",
+        "https://example.test/v1/files",
+        headers={"content-type": "multipart/form-data; boundary=test"},
+        content=iter([b"--test\r\n", b"fixture\r\n--test--\r\n"]),
+    )
+
+    recorder.on_request(request)
+
+    expected = b"--test\r\nfixture\r\n--test--\r\n"
+    assert request.content == expected
+    assert request.read() == expected
+    assert recorder.exchanges[0]["request"]["body"] == {
+        "encoding": "base64",
+        "value": "LS10ZXN0DQpmaXh0dXJlDQotLXRlc3QtLQ0K",
+    }

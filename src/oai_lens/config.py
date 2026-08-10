@@ -20,6 +20,7 @@ class TargetConfig(BaseModel):
     api_key: SecretStr | None = None
     api_key_env: str | None = None
     timeout_seconds: float = Field(default=30, gt=0)
+    service_tier: Literal["auto", "default", "flex", "priority"] | None = None
 
     @model_validator(mode="after")
     def reject_ambiguous_credentials(self) -> TargetConfig:
@@ -47,6 +48,7 @@ class CaptureConfig(BaseModel):
 
     auth: Literal["auto", "api_key", "codex_oauth"] = "auto"
     model: str
+    service_tier: Literal["auto", "default", "flex", "priority"] = "flex"
 
 
 class OutputConfig(BaseModel):

@@ -8,3 +8,5 @@ config.yaml
 *.pyc
 
 .env
+
+docs/dump/

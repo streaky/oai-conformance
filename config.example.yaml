@@ -11,7 +11,9 @@ capture:
   # Explicit alternatives: api_key, codex_oauth.
   # OAuth capture automatically translates the Codex backend into the full API corpus.
   auth: auto
-  model: gpt-5.6-terra
+  model: gpt-5.6-luna
+  # Reference captures are not latency-sensitive; flex lowers token prices.
+  service_tier: flex
 
 output:
   format: text

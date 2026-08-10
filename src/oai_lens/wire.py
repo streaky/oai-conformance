@@ -29,14 +29,15 @@ class WireRecorder:
         self._pending: dict[int, tuple[int, float]] = {}
 
     def on_request(self, request: httpx.Request) -> None:
-        """Record a fully prepared outbound request."""
+        """Buffer and record a fully prepared outbound request."""
+        content = request.read()
         exchange = {
             "sequence": len(self.exchanges) + 1,
             "request": {
                 "method": request.method,
                 "url": str(request.url),
                 "headers": _headers(request.headers),
-                "body": _body(request.content, request.headers.get("content-type")),
+                "body": _body(content, request.headers.get("content-type")),
             },
             "response": None,
         }

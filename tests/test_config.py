@@ -55,3 +55,4 @@ def test_load_config_separates_capture_from_target_model(tmp_path: Path) -> None
     assert config.capture is not None
     assert config.capture.auth == "codex_oauth"
     assert config.capture.model == "reference-model"
+    assert config.capture.service_tier == "flex"

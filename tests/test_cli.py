@@ -50,6 +50,7 @@ def test_capture_uses_configured_auth_and_model(
     assert exit_code == 0
     assert captured.target.model == "reference-model"
     assert captured.target.base_url == "https://api.openai.com/v1"
+    assert captured.target.service_tier == "flex"
     assert observed["headers"] is None
 
 
