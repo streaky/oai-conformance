@@ -12,11 +12,20 @@ def test_expanded_probe_names_remain_independently_reported() -> None:
 
     assert {
         "responses.context.long_cached",
+        "responses.context.stateless_replay",
+        "responses.structured.strict_parse",
+        "responses.streaming.incomplete",
         "chat.context.long_cached",
+        "chat.structured.strict_parse",
+        "tools.call_multiple",
+        "tools.call_streaming",
         "tools.web_search.lifecycle",
         "tools.container.shell",
         "tools.container.generated_javascript",
         "tools.file_search.lifecycle",
+        "vision.transport_variants",
+        "errors.invalid_previous_response",
+        "errors.invalid_tool_schema",
     } <= names
 
 

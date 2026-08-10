@@ -38,12 +38,17 @@ Candidate credentials are independent from OpenAI credentials. Set `target.api_k
 
 Configuration is strict: unknown keys are errors. See [`config.example.yaml`](config.example.yaml) for every current setting. Every invocation runs all v1 suites:
 
-- `responses`: core calls plus a repeated longer-context/cache-accounting probe;
-- `streaming`: Responses SSE lifecycle, deltas, terminal state, and usage;
-- `tools`: function continuation, web search, hosted shell/container execution,
-  generated JavaScript execution, and file search with temporary resource cleanup;
-- `vision`: deterministic data-URL image input and concept assertion;
-- `chat`: messages, streaming lifecycle, and a repeated longer-context/cache probe.
+- `responses`: core calls, strict structured parsing, stateless output-item replay,
+  deliberate incomplete responses, and repeated longer-context/cache accounting;
+- `streaming`: text and function-argument deltas, ordered item lifecycle events,
+  terminal states, and usage;
+- `tools`: single and multiple function continuation, web search, hosted
+  shell/container execution, generated JavaScript execution, and file search cleanup;
+- `vision`: repository-owned image fixtures sent as data URLs, remote URLs, uploaded
+  file IDs, and mixed multi-image input;
+- `errors`: invalid prior-response IDs and invalid strict tool schemas, including SDK
+  exception and wire-envelope observations;
+- `chat`: messages, strict structured parsing, streaming, and repeated longer context.
 
 Every ordinary call targets only `target.base_url`. Live OpenAI access is used exclusively by `capture`.
 
@@ -119,7 +124,7 @@ uv sync --frozen
 uv run pytest
 uv run ruff format --check .
 uv run ruff check .
-uv run pylint src/oai_lens tests
+uv run pylint oai_lens tests
 ```
 
 Both Ruff and Pylint are required quality gates. Ruff enables its full rule set, with only incompatible formatter rules and narrowly justified per-file exceptions. Pylint retains its defaults except for duplicate-code warnings on deliberately independent probe payloads.
@@ -132,12 +137,16 @@ uv run oai-lens --config config.yaml test
 
 ## Current scope
 
-The corpus currently contains thirteen independently reported SDK-level probes spanning
-core Responses and Chat Completions, streaming, longer context and cache accounting,
-function continuation, hosted web/container/file tools, generated JavaScript execution,
-and vision input. Reports preserve complete usage-detail schemas and derive non-negative,
-total-consistency, detail-bound, and cached-token-ratio observations without requiring
-candidate token counts to exactly equal OpenAI's tokenizer-dependent counts.
+The corpus currently contains twenty-two independently reported SDK-level probes spanning
+core Responses and Chat Completions, strict structured output parsing, text and tool-call
+streaming, incomplete responses, stateless reasoning/output-item replay, single and
+multiple function continuation, negative error protocol behavior, hosted
+web/container/file tools, generated JavaScript execution, and vision transport variants.
+Reports preserve complete usage-detail schemas and derive non-negative, total-consistency,
+detail-bound, and cached-token-ratio observations without requiring candidate token counts
+to exactly equal OpenAI's tokenizer-dependent counts. Bulky text and binary inputs live in
+`fixtures/`; probes load and encode them at runtime rather than embedding generated data in
+source code.
 
 The long-term target is first-class support for two intentionally distinct compatibility
 profiles: the classic public OpenAI API and the ChatGPT subscription-backed Codex

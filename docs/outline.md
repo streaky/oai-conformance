@@ -387,43 +387,21 @@ A server should not receive full tool compatibility credit merely because it emi
 
 ## 8.4 Vision
 
-Vision is also a priority v1 area.
+Vision is also a priority v1 area. Repository-owned synthetic fixtures live under
+`fixtures/` and are loaded or base64-encoded by probes at runtime rather than embedded in
+Python source.
 
-Include a tiny repository-owned set of synthetic image fixtures.
+Keep images small and visually unambiguous. The implemented transport probe covers:
 
-For example:
-
-```text
-red-square.png
-blue-circle.jpg
-abc123.png
-two-shapes.png
-```
-
-Keep images small and visually unambiguous.
-
-Tests should cover commonly supported image-input forms including:
-
-- image URL;
-- data/base64 form where applicable;
-- text plus image;
-- multiple content items;
-- multiple images;
-- image plus tool-capable request where useful;
-- malformed image data;
-- unsupported image source or format.
+- a data URL generated from the checked-in image;
+- a remote image URL;
+- an uploaded image file ID;
+- an ordered mixed two-image request.
 
 Vision tests should primarily measure API compatibility rather than model intelligence.
+Concept assertions therefore tolerate wording differences instead of requiring one exact
+sentence.
 
-For example:
-
-```yaml
-expected_concepts:
-  - red
-  - square
-```
-
-is preferable to requiring one exact sentence.
 
 ---
 
@@ -607,34 +585,25 @@ Keep this simple in v1.
 
 Keep the initial codebase uncomplicated.
 
-Possible layout:
+Current layout:
 
 ```text
-oai-conformance/
+oai-lens/
 ├── pyproject.toml
 ├── README.md
-│
-├── src/
-│   └── oai_conformance/
-│       ├── cli.py
-│       ├── client.py
-│       ├── capture.py
-│       ├── normalize.py
-│       ├── compare.py
-│       └── report.py
-│
+├── oai_lens/
+│   ├── cli.py
+│   ├── config.py
+│   ├── probes.py
+│   ├── runner.py
+│   ├── normalize.py
+│   └── report.py
 ├── tests/
-│   ├── responses/
-│   ├── tools/
-│   ├── vision/
-│   └── chat/
-│
 ├── fixtures/
-│   └── images/
-│
+│   ├── long-context.txt
+│   └── red.png
 └── references/
     └── openai/
-        └── YYYY-MM-DD/
 ```
 
 Pytest is a reasonable execution layer.
