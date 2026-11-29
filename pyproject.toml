@@ -30,6 +30,9 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["oai_lens"]
 
+[tool.hatch.build.targets.wheel.force-include]
+"fixtures" = "fixtures"
+
 [tool.pytest.ini_options]
 addopts = "--strict-config --strict-markers"
 testpaths = ["tests"]

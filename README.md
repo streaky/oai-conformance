@@ -63,9 +63,9 @@ capture:
   service_tier: flex
 ```
 
-The `capture` target runs locally through the uv-managed environment because OAuth
-credentials remain on the host. `auto` uses `OPENAI_API_KEY` when it is set, then
-falls back to the oai-lens ChatGPT login:
+Both Make targets build and run the repository's Dockerfile through Compose. Set
+`OPENAI_API_KEY` in the project's `.env` file or export it in your shell. Only
+`make capture` forwards it to the container.
 
 ```console
 make capture
@@ -80,13 +80,10 @@ are deleted before the probe returns, including after response failures.
 References are labeled `"profile": "openai_api"`. Target runs reject snapshots
 without that profile, including historical translated captures.
 
-OAuth credentials are stored with mode `0600` at
-`${OAI_LENS_AUTH_FILE:-~/.config/oai-lens/auth.json}` and refreshed automatically.
-They are never written to reports, references, command arguments, or logs.
-
-The default output is `references/openai/YYYY-MM-DD.json`; override it with
-`CAPTURE_OUTPUT=path`. Published snapshots are immutable, and capture refuses to
-write a partial reference if any probe fails.
+The default host output is `references/openai/YYYY-MM-DD.json`. To write elsewhere,
+set `CAPTURE_OUTPUT` to a host file path. Make creates its parent directory and
+bind-mounts it at `/output`; the container writes as your UID and GID. Existing
+snapshots are never overwritten, and failed probes do not produce a partial reference.
 
 For comparison, mount a reference read-only and set `reference` in `config.yaml`.
 Normal target runs require neither OpenAI credentials nor network access to OpenAI.
