@@ -111,6 +111,11 @@ uv run pylint oai_lens tests
 
 Both Ruff and Pylint are required quality gates. Ruff enables its full rule set, with only incompatible formatter rules and narrowly justified per-file exceptions. Pylint retains its defaults except for duplicate-code warnings on deliberately independent probe payloads.
 
+`make target` measures the candidate, not just the runner. A candidate with known
+conformance gaps is expected to exit nonzero; a green run against it is not a
+merge requirement. To investigate a regression, compare individual probe outcomes
+rather than the overall exit code.
+
 For a host run, set `target.base_url` to the candidate's host address and use host
 paths in the config (e.g. `output.report: reports/report.json` and
 `reference: references/openai/2026-11-29.json`). Then run:
