@@ -7,11 +7,9 @@ target:
   timeout_seconds: 30
 
 capture:
-  # auto uses OPENAI_API_KEY when set, otherwise credentials from `oai-lens login`.
-  # Explicit alternatives: api_key, codex_oauth.
-  # OAuth capture automatically translates the Codex backend into the full API corpus.
-  auth: auto
-  model: gpt-5.6-luna
+  # Public OpenAI API only. Omit auth or set api_key; both use OPENAI_API_KEY.
+  auth: api_key
+  model: gpt-6.1-terra
   # Reference captures are not latency-sensitive; flex lowers token prices.
   service_tier: flex
 
@@ -19,5 +17,5 @@ output:
   format: text
   report: /output/report.json
 
-# Optional immutable JSON snapshot to compare normalized observations against:
-# reference: /references/openai/current.json
+# Docker path to the pinned baseline. For host runs, use references/openai/2026-11-29.json.
+reference: /references/openai/2026-11-29.json

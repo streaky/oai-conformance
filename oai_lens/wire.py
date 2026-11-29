@@ -8,7 +8,7 @@ import time
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    import httpx
+    import httpx2
 
 _SENSITIVE_HEADERS = {
     "authorization",
@@ -28,7 +28,7 @@ class WireRecorder:
         self.exchanges: list[dict[str, Any]] = []
         self._pending: dict[int, tuple[int, float]] = {}
 
-    def on_request(self, request: httpx.Request) -> None:
+    def on_request(self, request: httpx2.Request) -> None:
         """Buffer and record a fully prepared outbound request."""
         content = request.read()
         exchange = {
@@ -44,7 +44,7 @@ class WireRecorder:
         self.exchanges.append(exchange)
         self._pending[id(request)] = (len(self.exchanges) - 1, time.perf_counter())
 
-    def on_response(self, response: httpx.Response) -> None:
+    def on_response(self, response: httpx2.Response) -> None:
         """Read and record an inbound response before the SDK consumes it."""
         content = response.read()
         pending = self._pending.pop(id(response.request), None)
@@ -76,7 +76,7 @@ class WireRecorder:
         }
 
 
-def _headers(headers: httpx.Headers) -> list[list[str]]:
+def _headers(headers: httpx2.Headers) -> list[list[str]]:
     """Preserve header order and duplicates while removing credentials."""
     return [
         [name, "<redacted>" if name.lower() in _SENSITIVE_HEADERS else value]

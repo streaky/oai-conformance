@@ -2,7 +2,7 @@
 
 import json
 
-import httpx
+import httpx2
 
 from oai_lens.wire import WireRecorder
 
@@ -12,7 +12,7 @@ HTTP_OK = 200
 def test_recorder_preserves_request_and_response_data_without_secrets() -> None:
     """Reports retain wire data and redact authentication material."""
     recorder = WireRecorder()
-    request = httpx.Request(
+    request = httpx2.Request(
         "POST",
         "https://example.test/v1/responses?trace=yes",
         headers=[
@@ -24,7 +24,7 @@ def test_recorder_preserves_request_and_response_data_without_secrets() -> None:
         content=json.dumps({"model": "demo", "input": "hello"}).encode(),
     )
     recorder.on_request(request)
-    response = httpx.Response(
+    response = httpx2.Response(
         HTTP_OK,
         headers={"content-type": "application/json", "set-cookie": "session=secret"},
         content=json.dumps({"id": "resp_123", "output": []}).encode(),
@@ -47,10 +47,10 @@ def test_recorder_preserves_request_and_response_data_without_secrets() -> None:
 def test_recorder_preserves_complete_sse_body() -> None:
     """Streaming event payload and ordering remain available for debugging."""
     recorder = WireRecorder()
-    request = httpx.Request("POST", "https://example.test/v1/responses", content=b"{}")
+    request = httpx2.Request("POST", "https://example.test/v1/responses", content=b"{}")
     recorder.on_request(request)
     stream = 'event: response.created\ndata: {"type":"response.created"}\n\n'
-    response = httpx.Response(
+    response = httpx2.Response(
         HTTP_OK,
         headers={"content-type": "text/event-stream"},
         content=stream.encode(),
@@ -68,7 +68,7 @@ def test_recorder_preserves_complete_sse_body() -> None:
 def test_recorder_buffers_streamed_upload_without_consuming_it() -> None:
     """Multipart-style streamed request bodies remain recordable and sendable."""
     recorder = WireRecorder()
-    request = httpx.Request(
+    request = httpx2.Request(
         "POST",
         "https://example.test/v1/files",
         headers={"content-type": "multipart/form-data; boundary=test"},

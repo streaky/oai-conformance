@@ -1,4 +1,4 @@
-"""Universal black-box probes implemented through the official OpenAI SDK."""
+"""Conformance probes for the public OpenAI API, using the official SDK."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ _FILE_SEARCH_CODE = "KESTREL-4821"
 _FILE_SEARCH_OWNER = "Liora Chen"
 _EXPECTED_STRUCTURED_COUNT = 2
 _EXPECTED_FUNCTION_CALLS = 2
-_FIXTURES = Path(__file__).parent.parent / "fixtures"
+_FIXTURES = Path(__file__).parents[1] / "fixtures"
 _REMOTE_BLUE_IMAGE = (
     "https://raw.githubusercontent.com/github/explore/main/topics/python/python.png"
 )
@@ -444,13 +444,16 @@ def _stateless_replay(client: OpenAI, config: AppConfig) -> dict[str, Any]:
     first = client.responses.create(
         model=config.target.model,
         service_tier=config.target.service_tier,
-        input="Remember this code exactly: ORBIT-593. Acknowledge briefly.",
+        input="A fictional sailboat is named Amber Finch. Write a sentence that names the boat.",
         include=["reasoning.encrypted_content"],
         max_output_tokens=256,
         store=False,
     )
+    boat_name = "amber finch"
+    if boat_name not in first.output_text.casefold():
+        raise AssertionError(f"first response did not name the boat: {first.output_text!r}")
     replay = [item.model_dump(mode="json", exclude_none=True) for item in first.output]
-    replay.append({"role": "user", "content": "What exact code did I ask you to remember?"})
+    replay.append({"role": "user", "content": "What was the boat's name? Reply with its name."})
     second = client.responses.create(
         model=config.target.model,
         service_tier=config.target.service_tier,
@@ -459,7 +462,7 @@ def _stateless_replay(client: OpenAI, config: AppConfig) -> dict[str, Any]:
         max_output_tokens=256,
         store=False,
     )
-    if "ORBIT-593" not in second.output_text:
+    if boat_name not in second.output_text.casefold():
         raise AssertionError(f"stateless replay lost prior context: {second.output_text!r}")
     reasoning = [item for item in first.output if item.type == "reasoning"]
     return {
@@ -719,7 +722,8 @@ def _vision_response(
                     "content": [
                         {
                             "type": "input_text",
-                            "text": "Name each image's dominant color in order, tersely.",
+                            "text": "For each image, name its one or two main colors. "
+                            "Use basic color words and give one answer per image, in order.",
                         },
                         *images,
                     ],
@@ -755,7 +759,7 @@ def _vision_transports(client: OpenAI, config: AppConfig) -> dict[str, Any]:
     file_id: str | None = None
     try:
         uploaded = client.files.create(
-            file=("red.png", (_FIXTURES / "red.png").read_bytes(), "image/png"),
+            file=("sample.png", (_FIXTURES / "red.png").read_bytes(), "image/png"),
             purpose="vision",
         )
         file_id = uploaded.id

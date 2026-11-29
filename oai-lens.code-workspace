@@ -1,7 +1,16 @@
 {
-	"folders": [
-		{
-			"path": "."
-		}
-	]
+    "folders": [
+        {
+            "path": "."
+        }
+    ],
+    "settings": {
+        "files.watcherExclude": {
+            "**/__pycache__/**": true,
+            "**/.mypy_cache/**": true,
+            "**/.venv/**": true,
+            "**/.ruff_cache/**": true,
+            "**/.pytest_cache/**": true
+        }
+    }
 }

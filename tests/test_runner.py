@@ -5,9 +5,9 @@ from pathlib import Path
 import pytest
 
 from oai_lens.config import AppConfig
-from oai_lens.probes import Probe
 from oai_lens.report import render_text, write_json
 from oai_lens.runner import run
+from oai_lens.suites.openai_api import Probe
 
 
 def _config(tmp_path: Path) -> AppConfig:
@@ -19,8 +19,13 @@ def _config(tmp_path: Path) -> AppConfig:
     )
 
 
+@pytest.mark.parametrize("with_progress", [False, True])
 def test_run_executes_every_registered_probe(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    *,
+    with_progress: bool,
 ) -> None:
     """Failures in any suite are retained and make the report fail."""
 
@@ -34,7 +39,22 @@ def test_run_executes_every_registered_probe(
     )
     monkeypatch.setattr("oai_lens.runner.PROBES", probes)
 
-    report = run(_config(tmp_path))
+    messages: list[str] = []
+    ticks = iter((0.0, 1.2, 2.0, 2.3) if with_progress else ())
+    monkeypatch.setattr("oai_lens.runner.monotonic", lambda: next(ticks))
+    config = _config(tmp_path)
+    report = run(config, progress=messages.append) if with_progress else run(config)
+
+    if with_progress:
+        assert messages == [
+            "[1/2] responses.failure: running",
+            "[1/2] responses.failure: fail (1.2s)",
+            "[2/2] vision.pass: running",
+            "[2/2] vision.pass: pass (0.3s)",
+        ]
+    output = capsys.readouterr()
+    assert not output.out
+    assert not output.err
 
     assert [result.status for result in report.results] == ["fail", "pass"]
     assert report.failed

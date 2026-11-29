@@ -100,52 +100,37 @@ behaviour
 
 Normal candidate testing must not require live access to OpenAI.
 
-### Compatibility profiles
+### Compatibility profile
 
-The mature framework should fully support two deliberately distinct targets:
-
-- the classic public OpenAI API used with platform API models;
-- the ChatGPT subscription-backed Codex protocol used by Codex clients and models.
-
-These are compatibility profiles, not authentication aliases. They may differ in
-accepted request fields, streaming requirements, endpoint availability, continuation
-semantics, and observable response events. Candidate testing should therefore require
-or select an explicit profile and run that profile's corpus against its matching
-reference behaviour.
-
-The framework must not blur the profiles into a lowest-common-denominator definition
-of “OpenAI compatible.” Reports and reference metadata should identify the selected
-profile, and a server should be independently testable for classic OpenAI API
-compatibility, subscription Codex compatibility, or both. Translation may be used to
-capture or bridge behaviour, but translated observations must retain distinct
-provenance and must not be presented as native wire behaviour.
+The runnable conformance suite targets the public OpenAI API. Its references
+use the `openai_api` profile and record observations from the public API
+directly. References for other profiles, including historical translated
+Codex snapshots, are not valid inputs to this suite.
 
 ---
 
 ## 4. Reference Capture
 
-Provide a maintainer-oriented command which runs the test corpus against the live OpenAI API and records a normalized reference set.
-
-For example:
+The maintainer capture command runs the full corpus against
+`https://api.openai.com/v1` and records a normalized `openai_api` reference set.
+It uses `OPENAI_API_KEY`; set `capture.auth: api_key` or omit `capture.auth`.
 
 ```bash
-oai-conformance capture \
-    --model gpt-5-mini
+make capture
 ```
 
 Reference capture is an occasional operation, not part of ordinary CI or normal framework execution.
 
 A contributor may periodically:
 
-1. authenticate to OpenAI;
+1. set `OPENAI_API_KEY` in the environment;
 2. run the capture;
 3. inspect the resulting changes;
 4. commit the new reference set;
 5. open a PR.
 
-Authentication is needed only for the capture operation.
-
-It should not be persisted by the framework after capture.
+Ordinary candidate testing does not use OpenAI credentials. The capture command
+does not persist the API key.
 
 ---
 
@@ -273,21 +258,13 @@ Keep authentication simple.
 
 ### OpenAI reference capture
 
-Support at least:
+Capture uses only the OpenAI Platform API key in `OPENAI_API_KEY`. It must not
+be embedded in reference files, logs, generated reports, or fixtures.
 
-- API key;
-- ChatGPT / Codex OAuth where available.
+### Separate ChatGPT/Codex login
 
-OAuth or API credentials are used only while generating the reference set.
-
-They must not be embedded in:
-
-- reference files;
-- logs intended for commit;
-- generated reports;
-- fixtures.
-
-Any authentication state created by the framework for capture should be disposable.
+`oai-lens login` remains a standalone OAuth command. Its credentials are not
+used for reference capture or candidate testing.
 
 ### Candidate servers
 
@@ -388,8 +365,8 @@ A server should not receive full tool compatibility credit merely because it emi
 ## 8.4 Vision
 
 Vision is also a priority v1 area. Repository-owned synthetic fixtures live under
-`fixtures/` and are loaded or base64-encoded by probes at runtime rather than embedded in
-Python source.
+`oai_lens/fixtures/` and ship with the package. Probes load or base64-encode them at
+runtime rather than embedding them in Python source.
 
 Keep images small and visually unambiguous. The implemented transport probe covers:
 
@@ -532,7 +509,7 @@ For example:
 
 ```json
 {
-  "profile": "v1",
+  "profile": "openai_api",
   "reference": "openai:2026-08-08",
   "target": {
     "model": "local-model"
@@ -594,14 +571,16 @@ oai-lens/
 ├── oai_lens/
 │   ├── cli.py
 │   ├── config.py
-│   ├── probes.py
+│   ├── suites/
+│   │   ├── openai_api.py
+│   │   └── codex.py
 │   ├── runner.py
 │   ├── normalize.py
-│   └── report.py
+│   ├── report.py
+│   └── fixtures/
+│       ├── long-context.txt
+│       └── red.png
 ├── tests/
-├── fixtures/
-│   ├── long-context.txt
-│   └── red.png
 └── references/
     └── openai/
 ```
@@ -614,23 +593,15 @@ Avoid unnecessary abstraction before real tests require it.
 
 ## 15. CLI
 
-A minimal initial interface might be:
-
 ```bash
-# test candidate against active reference
-oai-conformance test \
-    --base-url http://localhost:8080/v1 \
-    --model my-model
+# Test every probe against the configured candidate.
+uv run oai-lens --config config.yaml test
 
-# selected suite
-oai-conformance test \
-    --base-url http://localhost:8080/v1 \
-    --model my-model \
-    --suite responses
+# Capture a new public OpenAI API reference (requires OPENAI_API_KEY).
+make capture
 
-# create a fresh OpenAI reference capture
-oai-conformance capture \
-    --model gpt-5-mini
+# Log in with ChatGPT OAuth separately from conformance.
+uv run oai-lens login
 ```
 
 Exact command names can evolve.
@@ -700,10 +671,7 @@ For example:
 ```bash
 docker compose up -d server
 
-oai-conformance test \
-    --base-url http://localhost:8080/v1 \
-    --model test-model \
-    --profile responses-tools-vision
+uv run oai-lens --config config.yaml test
 ```
 
 No OpenAI credentials should be required.
@@ -750,19 +718,18 @@ v1 is complete when:
 5. Function/tool calling is tested through a complete call/result/continuation lifecycle.
 6. Vision input is tested with small deterministic fixtures.
 7. Basic Chat Completions compatibility is covered.
-8. The framework can capture a fresh reference set from the real OpenAI API.
-9. OpenAI authentication is needed only during capture.
+8. The framework can capture a fresh reference set directly from the public OpenAI API.
+9. The public OpenAI API key is needed only during capture.
 10. Capture credentials are not persisted in the reference output.
-11. ChatGPT/Codex OAuth may be used for capture where available.
-12. Captured observations are normalized and usable offline.
-13. Reference sets are immutable once created.
-14. A changed test corpus always requires a fresh reference capture.
-15. Historical reference sets need not remain in the working tree.
-16. Every run executes the complete corpus and reports unsupported behaviour as failure.
-17. Results are available in concise human-readable and machine-readable forms.
-18. No test depends on Cusco, llama.cpp, Ollama or another particular implementation.
-19. Existing llama.cpp tests have been reviewed as prior art without becoming the framework specification.
-20. The complete suite remains small enough to run frequently during API-server development.
+11. Captured observations are normalized and usable offline.
+12. Reference sets are immutable once created.
+13. A changed test corpus always requires a fresh reference capture.
+14. Historical reference sets need not remain in the working tree.
+15. Every run executes the complete corpus and reports unsupported behaviour as failure.
+16. Results are available in concise human-readable and machine-readable forms.
+17. No test depends on Cusco, llama.cpp, Ollama or another particular implementation.
+18. Existing llama.cpp tests have been reviewed as prior art without becoming the framework specification.
+19. The complete suite remains small enough to run frequently during API-server development.
 
 ---
 
@@ -782,7 +749,8 @@ Possible additions include:
 - WebSocket Responses;
 - Realtime;
 - additional official SDKs;
-- reusable compatibility profiles;
+- a separate native Codex conformance suite, with its own corpus and direct wire
+  observations (not implemented);
 - implementation comparison matrices;
 - CI badges;
 - regression cases derived from real-world incompatibilities.
