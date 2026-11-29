@@ -15,6 +15,9 @@ make target
 
 The machine-readable report is written to `reports/report.json`. `host.docker.internal` is mapped to the Docker host by Compose, so the example configuration can reach a locally running API server. Every probe runs on every invocation, and the process exits nonzero if any probe fails.
 
+Both `make target` and `make capture` show each probe on stderr as it starts,
+then print its pass/fail status and elapsed time. JSON report output stays on stdout.
+
 The JSON report includes an ordered `exchanges` array containing every prepared SDK
 request and received response, including retries, URLs, duplicate headers, status
 codes, complete JSON bodies, complete SSE streams, and elapsed time. Text bodies are

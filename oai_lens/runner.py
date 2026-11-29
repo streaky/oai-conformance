@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import sys
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
+from time import monotonic
 from typing import TYPE_CHECKING, Any, Literal
 
 import httpx
@@ -63,13 +65,9 @@ def _run_probe(client: OpenAI, config: AppConfig, probe: Probe) -> ProbeResult:
     return ProbeResult(probe.name, probe.suite, "pass", observation=observation)
 
 
-def run(  # noqa: PLR0913 - optional execution adapters keep the ordinary path simple
+def run(
     config: AppConfig,
     reference: dict[str, Any] | None = None,
-    default_headers: dict[str, str] | None = None,
-    probes: tuple[Probe, ...] | None = None,
-    transport: httpx.BaseTransport | None = None,
-    profile: str = "openai_api",
 ) -> RunReport:
     """Run every registered probe against a configured target."""
     recorder = WireRecorder()
@@ -78,18 +76,26 @@ def run(  # noqa: PLR0913 - optional execution adapters keep the ordinary path s
             "request": [recorder.on_request],
             "response": [recorder.on_response],
         },
-        transport=transport,
     )
     client = OpenAI(
         base_url=config.target.base_url,
         api_key=config.target.resolved_api_key(),
         timeout=config.target.timeout_seconds,
-        default_headers=default_headers,
         http_client=http_client,
     )
-    selected_probes = PROBES if probes is None else probes
     try:
-        results = [_run_probe(client, config, probe) for probe in selected_probes]
+        results = []
+        for index, probe in enumerate(PROBES, start=1):
+            label = f"[{index}/{len(PROBES)}] {probe.name}"
+            print(f"{label}: running", file=sys.stderr, flush=True)  # noqa: T201
+            start = monotonic()
+            result = _run_probe(client, config, probe)
+            print(  # noqa: T201
+                f"{label}: {result.status} ({monotonic() - start:.1f}s)",
+                file=sys.stderr,
+                flush=True,
+            )
+            results.append(result)
     finally:
         client.close()
     if reference is not None:
@@ -110,6 +116,5 @@ def run(  # noqa: PLR0913 - optional execution adapters keep the ordinary path s
         target={"base_url": config.target.base_url, "model": config.target.model},
         reference=str(config.reference) if config.reference else None,
         results=results,
-        profile=profile,
         exchanges=recorder.exchanges,
     )
