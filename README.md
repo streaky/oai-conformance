@@ -83,9 +83,9 @@ are deleted before the probe returns, including after response failures.
 
 References are labeled `"profile": "openai_api"`. Target runs reject snapshots
 without that profile, including historical translated captures.
-The November 29 snapshot was captured with SDK 2.53.0. When upgrading the SDK,
+The November 29 snapshot was captured with SDK 3.60.0. When upgrading the SDK,
 distinguish client request or parsing changes from candidate behavior; if the
-requests change, capture a new dated baseline rather than replacing the old one.
+requests change, capture a new dated baseline rather than replacing a published one.
 
 The default host output is `references/openai/YYYY-MM-DD.json`. To write elsewhere,
 set `CAPTURE_OUTPUT` to a host file path. Make creates its parent directory and

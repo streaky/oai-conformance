@@ -571,7 +571,9 @@ oai-lens/
 ├── oai_lens/
 │   ├── cli.py
 │   ├── config.py
-│   ├── probes.py
+│   ├── suites/
+│   │   ├── openai_api.py
+│   │   └── codex.py
 │   ├── runner.py
 │   ├── normalize.py
 │   ├── report.py
