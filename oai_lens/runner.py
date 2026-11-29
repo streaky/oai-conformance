@@ -58,7 +58,8 @@ class RunReport:
 def _run_probe(client: OpenAI, config: AppConfig, probe: Probe) -> ProbeResult:
     try:
         observation = normalize(probe.run(client, config))
-    except Exception as error:  # noqa: BLE001 - a malformed server response may crash the SDK
+    # Record unexpected probe or SDK errors without aborting the remaining probes.
+    except Exception as error:  # noqa: BLE001  # pylint: disable=broad-exception-caught
         return ProbeResult(
             probe.name, probe.suite, "fail", error=f"{type(error).__name__}: {error}"
         )
