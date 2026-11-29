@@ -6,10 +6,10 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
 dependencies = [
-  "httpx2>=2.12,<3",
+  "httpx2>=2.16.2,<3",
   "openai>=3.60.0,<4",
-  "pydantic>=2.11,<3",
-  "pyyaml>=6.0.2,<7",
+  "pydantic>=2.14.4,<3",
+  "pyyaml>=6.0.4,<7",
 ]
 
 [project.scripts]
@@ -17,14 +17,14 @@ oai-lens = "oai_lens.cli:main"
 
 [dependency-groups]
 dev = [
-  "pylint>=3.3.7,<5",
-  "pytest>=8.4,<10",
-  "pytest-cov>=6.2,<8",
-  "ruff>=0.12.7,<0.16",
+  "pylint>=4.1.4,<5",
+  "pytest>=9.2.0,<10",
+  "pytest-cov>=7.1.0,<8",
+  "ruff>=0.17.6,<0.18",
 ]
 
 [build-system]
-requires = ["hatchling>=1.27"]
+requires = ["hatchling>=1.33.0"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
@@ -43,6 +43,7 @@ src = [".", "tests"]
 select = ["ALL"]
 ignore = [
   "COM812", # conflicts with the formatter
+  "CPY001", # project-wide notice lives in LICENSE, not individual source files
   "D203",   # incompatible with D211
   "D213",   # incompatible with D212
 ]
