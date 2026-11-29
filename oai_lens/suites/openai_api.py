@@ -759,7 +759,7 @@ def _vision_transports(client: OpenAI, config: AppConfig) -> dict[str, Any]:
     file_id: str | None = None
     try:
         uploaded = client.files.create(
-            file=("red.png", (_FIXTURES / "red.png").read_bytes(), "image/png"),
+            file=("sample.png", (_FIXTURES / "red.png").read_bytes(), "image/png"),
             purpose="vision",
         )
         file_id = uploaded.id
