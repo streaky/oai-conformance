@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import sys
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from time import monotonic
@@ -15,6 +14,8 @@ from oai_lens.suites.openai_api import PROBES, Probe
 from oai_lens.wire import WireRecorder
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from oai_lens.config import AppConfig
 
 Status = Literal["pass", "fail"]
@@ -67,8 +68,10 @@ def _run_probe(client: OpenAI, config: AppConfig, probe: Probe) -> ProbeResult:
 def run(
     config: AppConfig,
     reference: dict[str, Any] | None = None,
+    *,
+    progress: Callable[[str], None] | None = None,
 ) -> RunReport:
-    """Run every registered probe against a configured target."""
+    """Run every registered probe, optionally reporting start and completion messages."""
     recorder = WireRecorder()
     http_client = DefaultHttpxClient(
         event_hooks={
@@ -85,15 +88,13 @@ def run(
     try:
         results = []
         for index, probe in enumerate(PROBES, start=1):
-            label = f"[{index}/{len(PROBES)}] {probe.name}"
-            print(f"{label}: running", file=sys.stderr, flush=True)  # noqa: T201
-            start = monotonic()
+            if progress is not None:
+                label = f"[{index}/{len(PROBES)}] {probe.name}"
+                progress(f"{label}: running")
+                start = monotonic()
             result = _run_probe(client, config, probe)
-            print(  # noqa: T201
-                f"{label}: {result.status} ({monotonic() - start:.1f}s)",
-                file=sys.stderr,
-                flush=True,
-            )
+            if progress is not None:
+                progress(f"{label}: {result.status} ({monotonic() - start:.1f}s)")
             results.append(result)
     finally:
         client.close()

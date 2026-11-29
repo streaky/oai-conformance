@@ -1,19 +1,25 @@
-"""Behavioral tests for capture command configuration."""
+"""Behavioral tests for candidate and capture commands."""
 
-from pathlib import Path
+from __future__ import annotations
+
+import json
 from typing import TYPE_CHECKING, cast
 
 import pytest
 
 from oai_lens.cli import execute
 from oai_lens.runner import RunReport
+from oai_lens.suites.openai_api import Probe
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+    from pathlib import Path
+
     from oai_lens.config import AppConfig
 
 
 def test_capture_uses_public_api_and_configured_model(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """Capture uses the public API key and the YAML capture model."""
     config_path = tmp_path / "config.yaml"
@@ -30,7 +36,8 @@ def test_capture_uses_public_api_and_configured_model(
     monkeypatch.setenv("OPENAI_API_KEY", "test-api-key")
     observed: dict[str, object] = {}
 
-    def fake_run(config: object) -> RunReport:
+    def fake_run(config: object, *, progress: Callable[[str], None]) -> RunReport:
+        progress("[1/1] example: running")
         observed["config"] = config
         return RunReport(
             version=1,
@@ -51,6 +58,9 @@ def test_capture_uses_public_api_and_configured_model(
     assert captured.target.base_url == "https://api.openai.com/v1"
     assert captured.target.service_tier == "flex"
     assert captured.target.resolved_api_key() == "test-api-key"
+    output = capsys.readouterr()
+    assert output.err == "[1/1] example: running\n"
+    assert "example: running" not in output.out
 
 
 def test_capture_requires_openai_api_key(
@@ -70,7 +80,7 @@ def test_capture_requires_openai_api_key(
     )
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
 
-    def fail_run(_config: object) -> RunReport:
+    def fail_run(*_args: object, **_kwargs: object) -> RunReport:
         pytest.fail("capture ran without OPENAI_API_KEY")
 
     monkeypatch.setattr("oai_lens.cli.run", fail_run)
@@ -82,17 +92,26 @@ def test_capture_requires_openai_api_key(
     assert not output_path.exists()
 
 
+@pytest.mark.parametrize(
+    ("capture_section", "expected_error"),
+    [
+        ("", "capture.model must be configured"),
+        ("capture:\n  model: reference-model\n", "cannot write reference"),
+    ],
+)
 def test_capture_checks_output_before_authentication(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    capture_section: str,
+    expected_error: str,
 ) -> None:
-    """An unwritable destination fails before credentials or API work begins."""
+    """Capture model validation precedes output validation, which precedes auth."""
     config_path = tmp_path / "config.yaml"
     config_path.write_text(
         "target:\n"
         "  base_url: http://candidate.test/v1\n"
-        "  model: candidate-model\n"
-        "capture:\n"
-        "  model: reference-model\n",
+        f"  model: candidate-model\n{capture_section}",
         encoding="utf-8",
     )
     auth_called = False
@@ -120,4 +139,35 @@ def test_capture_checks_output_before_authentication(
     )
 
     assert exit_code == 2
+    assert capsys.readouterr().err == f"error: {expected_error}\n"
     assert not auth_called
+
+
+def test_candidate_progress_keeps_json_stdout_clean(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Candidate progress stays on stderr when stdout carries a JSON report."""
+    config_path = tmp_path / "config.yaml"
+    report_path = tmp_path / "report.json"
+    config_path.write_text(
+        "target:\n"
+        "  base_url: http://candidate.test/v1\n"
+        "  model: candidate-model\n"
+        "output:\n"
+        "  format: json\n"
+        f"  report: {json.dumps(str(report_path))}\n",
+        encoding="utf-8",
+    )
+    probe = Probe("responses.example", "responses", lambda _client, _config: {"ok": True})
+    monkeypatch.setattr("oai_lens.runner.PROBES", (probe,))
+    ticks = iter((0.0, 1.2))
+    monkeypatch.setattr("oai_lens.runner.monotonic", lambda: next(ticks))
+
+    assert execute(["--config", str(config_path), "test"]) == 0
+
+    output = capsys.readouterr()
+    assert json.loads(output.out)["results"][0]["status"] == "pass"
+    assert output.err.splitlines() == [
+        "[1/1] responses.example: running",
+        "[1/1] responses.example: pass (1.2s)",
+    ]

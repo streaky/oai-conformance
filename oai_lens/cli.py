@@ -6,12 +6,16 @@ import argparse
 import os
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from oai_lens.config import AppConfig, load_config
 from oai_lens.oauth import login_codex
 from oai_lens.reference import load_reference, prepare_reference_path, write_reference
 from oai_lens.report import render_text, write_json
 from oai_lens.runner import run
+
+if TYPE_CHECKING:
+    from oai_lens.config import CaptureConfig
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -30,17 +34,15 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _capture_config(config: AppConfig, api_key: str) -> AppConfig:
+def _capture_config(config: AppConfig, capture: CaptureConfig, api_key: str) -> AppConfig:
     """Force capture traffic to the public OpenAI API."""
-    if config.capture is None:
-        raise ValueError("capture.model must be configured")
     document = config.model_dump(mode="python")
     document["target"] = {
         "base_url": "https://api.openai.com/v1",
-        "model": config.capture.model,
+        "model": capture.model,
         "api_key": api_key,
         "timeout_seconds": config.target.timeout_seconds,
-        "service_tier": config.capture.service_tier,
+        "service_tier": capture.service_tier,
     }
     return AppConfig.model_validate(document)
 
@@ -53,6 +55,10 @@ def _capture_api_key() -> str:
     return api_key
 
 
+def _print_progress(message: str) -> None:
+    print(message, file=sys.stderr, flush=True)
+
+
 def execute(argv: list[str] | None = None) -> int:
     """Execute the CLI and return a process exit code."""
     arguments = _parser().parse_args(argv)
@@ -63,16 +69,18 @@ def execute(argv: list[str] | None = None) -> int:
             return 0
         config = load_config(arguments.config)
         if arguments.command == "capture":
-            if config.capture is None:
+            capture = config.capture
+            if capture is None:
                 raise ValueError("capture.model must be configured")
             prepare_reference_path(arguments.output)
-            report = run(_capture_config(config, _capture_api_key()))
+            capture_config = _capture_config(config, capture, _capture_api_key())
+            report = run(capture_config, progress=_print_progress)
             print(render_text(report))
             write_reference(arguments.output, report)
             print(f"\nReference created: {arguments.output}")
             return 0
         reference = load_reference(config.reference) if config.reference else None
-        report = run(config, reference)
+        report = run(config, reference, progress=_print_progress)
         write_json(report, config.output.report)
         if config.output.format == "json":
             print(config.output.report.read_text(encoding="utf-8"), end="")
