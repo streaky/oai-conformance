@@ -17,5 +17,5 @@ output:
   format: text
   report: /output/report.json
 
-# Optional immutable JSON snapshot to compare normalized observations against:
+# Docker path to the pinned baseline. For host runs, use references/openai/2026-11-29.json.
 reference: /references/openai/2026-11-29.json

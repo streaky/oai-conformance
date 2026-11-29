@@ -3,7 +3,7 @@ SHELL := /bin/sh
 CONFIG ?= config.yaml
 CAPTURE_DATE ?= $(shell date -u +%Y-%m-%d)
 CAPTURE_OUTPUT ?= references/openai/$(CAPTURE_DATE).json
-RUN = docker compose run --rm --build --user "$$(id -u):$$(id -g)" -v "$(abspath $(CONFIG)):/config/config.yaml:ro"
+RUN = OAI_LENS_CONFIG="$(CONFIG)" docker compose run --rm --build --user "$$(id -u):$$(id -g)"
 
 .PHONY: help target capture
 

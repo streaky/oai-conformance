@@ -32,6 +32,7 @@ docker run --rm \
   --add-host host.docker.internal:host-gateway \
   -v "$PWD/config.yaml:/config/config.yaml:ro" \
   -v "$PWD/reports:/output" \
+  -v "$PWD/references:/references:ro" \
   oai-lens
 ```
 
@@ -82,6 +83,9 @@ are deleted before the probe returns, including after response failures.
 
 References are labeled `"profile": "openai_api"`. Target runs reject snapshots
 without that profile, including historical translated captures.
+The November 29 snapshot was captured with SDK 2.53.0. When upgrading the SDK,
+distinguish client request or parsing changes from candidate behavior; if the
+requests change, capture a new dated baseline rather than replacing the old one.
 
 The default host output is `references/openai/YYYY-MM-DD.json`. To write elsewhere,
 set `CAPTURE_OUTPUT` to a host file path. Make creates its parent directory and
@@ -98,7 +102,7 @@ event types, statuses, and content remain reviewable.
 `uv` creates and manages the repository-local `.venv`; no manual `python -m venv` step is needed:
 
 ```console
-uv sync --frozen
+uv sync --locked
 uv run pytest
 uv run ruff format --check .
 uv run ruff check .
@@ -107,7 +111,9 @@ uv run pylint oai_lens tests
 
 Both Ruff and Pylint are required quality gates. Ruff enables its full rule set, with only incompatible formatter rules and narrowly justified per-file exceptions. Pylint retains its defaults except for duplicate-code warnings on deliberately independent probe payloads.
 
-The equivalent local target command is:
+For a host run, set `target.base_url` to the candidate's host address and use host
+paths in the config (e.g. `output.report: reports/report.json` and
+`reference: references/openai/2026-11-29.json`). Then run:
 
 ```console
 uv run oai-lens --config config.yaml test
@@ -123,8 +129,8 @@ web/container/file tools, generated JavaScript execution, and vision transport v
 Reports preserve complete usage-detail schemas and derive non-negative, total-consistency,
 detail-bound, and cached-token-ratio observations without requiring candidate token counts
 to exactly equal OpenAI's tokenizer-dependent counts. Bulky text and binary inputs live in
-`fixtures/`; probes load and encode them at runtime rather than embedding generated data in
-source code.
+`oai_lens/fixtures/`. The solid-red swatch is 512×512 because the earlier 32×32
+image elicited unrelated color lists; the probe still requires recognition of red.
 
 Only the public OpenAI API suite is runnable. A separate module is reserved for a
 future native Codex suite; no Codex requests are translated into OpenAI requests.
@@ -133,4 +139,5 @@ future native Codex suite; no Codex requests are translated into OpenAI requests
 URL and accepts the complete localhost callback URL, including when logging in from
 a remote terminal (`--no-browser`). Credentials are stored with mode `0600` at
 `${OAI_LENS_AUTH_FILE:-~/.config/oai-lens/auth.json}`. Neither `test` nor `capture`
-reads these credentials.
+reads these credentials. Login and refresh are retained for the future native
+Codex suite; there is no need to log in to run the public API suite.

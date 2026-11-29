@@ -365,8 +365,8 @@ A server should not receive full tool compatibility credit merely because it emi
 ## 8.4 Vision
 
 Vision is also a priority v1 area. Repository-owned synthetic fixtures live under
-`fixtures/` and are loaded or base64-encoded by probes at runtime rather than embedded in
-Python source.
+`oai_lens/fixtures/` and ship with the package. Probes load or base64-encode them at
+runtime rather than embedding them in Python source.
 
 Keep images small and visually unambiguous. The implemented transport probe covers:
 
@@ -574,11 +574,11 @@ oai-lens/
 │   ├── probes.py
 │   ├── runner.py
 │   ├── normalize.py
-│   └── report.py
+│   ├── report.py
+│   └── fixtures/
+│       ├── long-context.txt
+│       └── red.png
 ├── tests/
-├── fixtures/
-│   ├── long-context.txt
-│   └── red.png
 └── references/
     └── openai/
 ```

@@ -4,7 +4,12 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
-      - ./config.yaml:/config/config.yaml:ro
+      - type: bind
+        source: ${OAI_LENS_CONFIG:-./config.yaml}
+        target: /config/config.yaml
+        read_only: true
+        bind:
+          create_host_path: false
       - ./reports:/output
       - ./references:/references:ro
     environment:

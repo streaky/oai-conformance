@@ -28,7 +28,7 @@ _FILE_SEARCH_CODE = "KESTREL-4821"
 _FILE_SEARCH_OWNER = "Liora Chen"
 _EXPECTED_STRUCTURED_COUNT = 2
 _EXPECTED_FUNCTION_CALLS = 2
-_FIXTURES = Path(__file__).parents[2] / "fixtures"
+_FIXTURES = Path(__file__).parents[1] / "fixtures"
 _REMOTE_BLUE_IMAGE = (
     "https://raw.githubusercontent.com/github/explore/main/topics/python/python.png"
 )

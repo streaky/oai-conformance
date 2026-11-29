@@ -6,8 +6,7 @@ ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
 
 COPY pyproject.toml uv.lock README.md ./
 COPY oai_lens ./oai_lens
-COPY fixtures ./fixtures
-RUN uv sync --frozen --no-dev --no-editable
+RUN uv sync --locked --no-dev --no-editable
 
 FROM python:3.12-slim-bookworm
 
