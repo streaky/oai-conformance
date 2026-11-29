@@ -5,9 +5,9 @@ from pathlib import Path
 import pytest
 
 from oai_lens.config import AppConfig
-from oai_lens.probes import Probe
 from oai_lens.report import render_text, write_json
 from oai_lens.runner import run
+from oai_lens.suites.openai_api import Probe
 
 
 def _config(tmp_path: Path) -> AppConfig:

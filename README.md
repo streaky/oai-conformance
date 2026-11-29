@@ -54,13 +54,10 @@ Every ordinary call targets only `target.base_url`. Live OpenAI access is used e
 
 ## Capture an OpenAI reference
 
-The reference authentication method and model are configured independently from the
-candidate target:
+Capture uses `OPENAI_API_KEY` and a model configured independently of the candidate:
 
 ```yaml
 capture:
-  # auto, api_key, or codex_oauth
-  auth: auto
   model: gpt-5.6-luna
   # Captures are not latency-sensitive.
   service_tier: flex
@@ -71,20 +68,8 @@ credentials remain on the host. `auto` uses `OPENAI_API_KEY` when it is set, the
 falls back to the oai-lens ChatGPT login:
 
 ```console
-# OpenAI Platform API key with capture.auth: auto or api_key
-OPENAI_API_KEY=... make capture
-
-# ChatGPT Plus/Pro/Codex subscription with capture.auth: auto or codex_oauth
-uv run oai-lens login
 make capture
 ```
-
-`oai-lens login` implements the ChatGPT PKCE flow directly; the Codex CLI is not
-required. It prints an authorization URL, then asks for the complete localhost
-callback URL. This also works on a headless or remote server: open the URL on your
-workstation, complete login, copy the final URL from the browser address bar (the
-localhost page may fail to load), and paste it into the remote terminal. Use
-`--no-browser` to suppress the attempt to open a browser on the server.
 
 API-key capture sends the complete corpus directly to `https://api.openai.com/v1`.
 It uses the configured processing tier; the example and default are `flex` because
@@ -92,15 +77,8 @@ reference capture is not latency-sensitive. Hosted-tool probes may create tempor
 files, vector stores, and containers; corpus-owned file and vector-store resources
 are deleted before the probe returns, including after response failures.
 
-ChatGPT capture calls `https://chatgpt.com/backend-api/codex` with the required account
-header through an in-process compatibility transport. The transport converts string
-inputs to list form, aggregates mandatory upstream streams for non-streaming calls,
-forces `store: false`, reconstructs function-tool continuations without server-side
-storage, and presents Chat Completions over the Responses backend. A translated
-capture remains limited to capabilities exposed by that Codex endpoint; hosted-tool
-and resource APIs may therefore require direct API-key capture. Translated references
-carry `"profile": "codex_translated"`; direct API-key references carry
-`"profile": "openai_api"` so their provenance is never ambiguous.
+References are labeled `"profile": "openai_api"`. Target runs reject snapshots
+without that profile, including historical translated captures.
 
 OAuth credentials are stored with mode `0600` at
 `${OAI_LENS_AUTH_FILE:-~/.config/oai-lens/auth.json}` and refreshed automatically.
@@ -148,11 +126,11 @@ to exactly equal OpenAI's tokenizer-dependent counts. Bulky text and binary inpu
 `fixtures/`; probes load and encode them at runtime rather than embedding generated data in
 source code.
 
-The long-term target is first-class support for two intentionally distinct compatibility
-profiles: the classic public OpenAI API and the ChatGPT subscription-backed Codex
-protocol. A server will be testable against either profile explicitly, with each
-profile retaining its own request rules, supported capabilities, reference captures,
-and expected wire behaviour rather than being reduced to a misleading common subset.
-The current `codex_translated` capture is a bridge that produces OpenAI-shaped reference
-data from a subscription model; it remains labeled separately from direct `openai_api`
-captures while native Codex-profile candidate testing is developed.
+Only the public OpenAI API suite is runnable. A separate module is reserved for a
+future native Codex suite; no Codex requests are translated into OpenAI requests.
+
+`uv run oai-lens login` remains available for Codex OAuth. It prints an authorization
+URL and accepts the complete localhost callback URL, including when logging in from
+a remote terminal (`--no-browser`). Credentials are stored with mode `0600` at
+`${OAI_LENS_AUTH_FILE:-~/.config/oai-lens/auth.json}`. Neither `test` nor `capture`
+reads these credentials.

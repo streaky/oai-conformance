@@ -37,14 +37,13 @@ def test_load_config_rejects_unknown_fields(tmp_path: Path) -> None:
 
 
 def test_load_config_separates_capture_from_target_model(tmp_path: Path) -> None:
-    """Reference capture has an explicit auth method and independent model."""
+    """Reference capture defaults to API-key auth and has an independent model."""
     config_path = tmp_path / "config.yaml"
     config_path.write_text(
         "target:\n"
         "  base_url: http://example.test/v1\n"
         "  model: candidate-model\n"
         "capture:\n"
-        "  auth: codex_oauth\n"
         "  model: reference-model\n",
         encoding="utf-8",
     )
@@ -53,6 +52,24 @@ def test_load_config_separates_capture_from_target_model(tmp_path: Path) -> None
 
     assert config.target.model == "candidate-model"
     assert config.capture is not None
-    assert config.capture.auth == "codex_oauth"
+    assert config.capture.auth == "api_key"
     assert config.capture.model == "reference-model"
     assert config.capture.service_tier == "flex"
+
+
+@pytest.mark.parametrize("auth", ["auto", "codex_oauth"])
+def test_load_config_rejects_legacy_capture_auth(tmp_path: Path, auth: str) -> None:
+    """Legacy auth modes must not silently select another capture backend."""
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text(
+        "target:\n"
+        "  base_url: http://example.test/v1\n"
+        "  model: candidate-model\n"
+        "capture:\n"
+        f"  auth: {auth}\n"
+        "  model: reference-model\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match=r"capture\.auth"):
+        load_config(config_path)

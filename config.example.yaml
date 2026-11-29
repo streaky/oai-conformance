@@ -7,10 +7,8 @@ target:
   timeout_seconds: 30
 
 capture:
-  # auto uses OPENAI_API_KEY when set, otherwise credentials from `oai-lens login`.
-  # Explicit alternatives: api_key, codex_oauth.
-  # OAuth capture automatically translates the Codex backend into the full API corpus.
-  auth: auto
+  # Public OpenAI API only. Omit auth or set api_key; both use OPENAI_API_KEY.
+  auth: api_key
   model: gpt-5.6-luna
   # Reference captures are not latency-sensitive; flex lowers token prices.
   service_tier: flex

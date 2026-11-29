@@ -3,7 +3,7 @@
 from types import SimpleNamespace
 from typing import cast
 
-from oai_lens.probes import PROBES, _long_context, _usage
+from oai_lens.suites.openai_api import PROBES, _long_context, _usage
 
 
 def test_expanded_probe_names_remain_independently_reported() -> None:

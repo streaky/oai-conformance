@@ -10,7 +10,7 @@ import httpx
 from openai import OpenAI
 
 from oai_lens.normalize import normalize
-from oai_lens.probes import PROBES, Probe
+from oai_lens.suites.openai_api import PROBES, Probe
 from oai_lens.wire import WireRecorder
 
 if TYPE_CHECKING:

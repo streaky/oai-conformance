@@ -50,9 +50,8 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*.py" = ["S101", "S105", "PLR2004"]
 "oai_lens/cli.py" = ["T201", "TRY301", "TRY003", "EM101"]
-"oai_lens/codex_translate.py" = ["TRY003", "TRY004", "EM101", "EM102"]
 "oai_lens/config.py" = ["TRY003", "TRY004", "EM101", "EM102"]
-"oai_lens/probes.py" = ["TRY003", "EM101", "EM102"]
+"oai_lens/suites/openai_api.py" = ["TRY003", "EM101", "EM102"]
 "oai_lens/reference.py" = ["TRY003", "EM102"]
 "oai_lens/oauth.py" = ["T201", "S105", "TRY003", "EM101", "EM102"]
 

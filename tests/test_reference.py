@@ -37,6 +37,15 @@ def test_reference_is_created_once_and_loadable(tmp_path: Path) -> None:
         write_reference(path, _report())
 
 
+def test_translated_reference_is_not_a_native_baseline(tmp_path: Path) -> None:
+    """A snapshot from another protocol cannot silently influence a comparison."""
+    path = tmp_path / "translated.json"
+    path.write_text('{"format_version": 1, "profile": "codex_translated"}', encoding="utf-8")
+
+    with pytest.raises(ValueError, match="openai_api"):
+        load_reference(path)
+
+
 def test_failed_capture_does_not_create_reference(tmp_path: Path) -> None:
     """A partial OpenAI run cannot become the comparison baseline."""
     path = tmp_path / "reference.json"

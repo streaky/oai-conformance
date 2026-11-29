@@ -12,10 +12,10 @@ if TYPE_CHECKING:
     from oai_lens.config import AppConfig
 
 
-def test_capture_uses_configured_auth_and_model(
+def test_capture_uses_public_api_and_configured_model(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Capture reads its auth method and model from YAML rather than CLI flags."""
+    """Capture uses the public API key and the YAML capture model."""
     config_path = tmp_path / "config.yaml"
     output_path = tmp_path / "reference.json"
     config_path.write_text(
@@ -30,9 +30,8 @@ def test_capture_uses_configured_auth_and_model(
     monkeypatch.setenv("OPENAI_API_KEY", "test-api-key")
     observed: dict[str, object] = {}
 
-    def fake_run(config: object, **kwargs: object) -> RunReport:
+    def fake_run(config: object) -> RunReport:
         observed["config"] = config
-        observed["headers"] = kwargs.get("default_headers")
         return RunReport(
             version=1,
             generated_at="2026-08-09T00:00:00+00:00",
@@ -51,67 +50,36 @@ def test_capture_uses_configured_auth_and_model(
     assert captured.target.model == "reference-model"
     assert captured.target.base_url == "https://api.openai.com/v1"
     assert captured.target.service_tier == "flex"
-    assert observed["headers"] is None
+    assert captured.target.resolved_api_key() == "test-api-key"
 
 
-def test_oauth_capture_automatically_translates_full_openai_profile(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+def test_capture_requires_openai_api_key(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Subscription capture runs the universal corpus through the translator."""
+    """Capture fails before running if only candidate credentials exist."""
     config_path = tmp_path / "config.yaml"
     output_path = tmp_path / "reference.json"
     config_path.write_text(
         "target:\n"
         "  base_url: http://candidate.test/v1\n"
         "  model: candidate-model\n"
+        "  api_key: candidate-key\n"
         "capture:\n"
-        "  auth: codex_oauth\n"
         "  model: reference-model\n",
         encoding="utf-8",
     )
-    observed: dict[str, object] = {}
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
 
-    class FakeOpenAI:
-        def __init__(self, **kwargs: object) -> None:
-            observed["upstream"] = kwargs
+    def fail_run(_config: object) -> RunReport:
+        pytest.fail("capture ran without OPENAI_API_KEY")
 
-        def close(self) -> None:
-            observed["closed"] = True
-
-    class FakeTransport:
-        def __init__(self, upstream: object) -> None:
-            observed["transport_upstream"] = upstream
-
-    def fake_run(config: object, **kwargs: object) -> RunReport:
-        observed["config"] = config
-        observed["run"] = kwargs
-        return RunReport(
-            version=1,
-            generated_at="2026-08-09T00:00:00+00:00",
-            target={"base_url": "https://api.openai.com/v1", "model": "reference-model"},
-            reference=None,
-            results=[],
-            profile=str(kwargs["profile"]),
-        )
-
-    monkeypatch.setattr(
-        "oai_lens.cli._capture_auth",
-        lambda _mode: ("https://chatgpt.com/backend-api/codex", "token", {"Account": "id"}),
-    )
-    monkeypatch.setattr("oai_lens.cli.OpenAI", FakeOpenAI)
-    monkeypatch.setattr("oai_lens.cli.CodexTransport", FakeTransport)
-    monkeypatch.setattr("oai_lens.cli.run", fake_run)
-    monkeypatch.setattr("oai_lens.cli.write_reference", lambda _path, _report: None)
+    monkeypatch.setattr("oai_lens.cli.run", fail_run)
 
     exit_code = execute(["--config", str(config_path), "capture", "--output", str(output_path)])
 
-    captured = cast("AppConfig", observed["config"])
-    run_options = cast("dict[str, object]", observed["run"])
-    assert exit_code == 0
-    assert captured.target.base_url == "https://api.openai.com/v1"
-    assert run_options["profile"] == "codex_translated"
-    assert run_options["transport"] is not None
-    assert observed["closed"] is True
+    assert exit_code == 2
+    assert "OPENAI_API_KEY is required" in capsys.readouterr().err
+    assert not output_path.exists()
 
 
 def test_capture_checks_output_before_authentication(
@@ -124,7 +92,6 @@ def test_capture_checks_output_before_authentication(
         "  base_url: http://candidate.test/v1\n"
         "  model: candidate-model\n"
         "capture:\n"
-        "  auth: codex_oauth\n"
         "  model: reference-model\n",
         encoding="utf-8",
     )
@@ -134,13 +101,13 @@ def test_capture_checks_output_before_authentication(
         message = "cannot write reference"
         raise ValueError(message)
 
-    def observe_auth(_mode: str) -> tuple[str, str, None]:
+    def observe_auth() -> str:
         nonlocal auth_called
         auth_called = True
-        return "unused", "unused", None
+        return "unused"
 
     monkeypatch.setattr("oai_lens.cli.prepare_reference_path", reject_output)
-    monkeypatch.setattr("oai_lens.cli._capture_auth", observe_auth)
+    monkeypatch.setattr("oai_lens.cli._capture_api_key", observe_auth)
 
     exit_code = execute(
         [

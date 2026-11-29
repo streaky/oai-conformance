@@ -20,6 +20,8 @@ def load_reference(path: Path) -> dict[str, Any]:
         raise ValueError(f"cannot load reference {path}: {error}") from error
     if not isinstance(value, dict) or value.get("format_version") != 1:
         raise ValueError(f"unsupported reference format in {path}")
+    if value.get("profile") != "openai_api":
+        raise ValueError(f"expected an openai_api reference in {path}")
     return value
 
 

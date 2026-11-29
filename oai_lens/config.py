@@ -46,7 +46,7 @@ class CaptureConfig(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    auth: Literal["auto", "api_key", "codex_oauth"] = "auto"
+    auth: Literal["api_key"] = "api_key"
     model: str
     service_tier: Literal["auto", "default", "flex", "priority"] = "flex"
 
