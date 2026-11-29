@@ -1,5 +1,6 @@
-FROM python:3.12-slim-bookworm AS build
-COPY --from=ghcr.io/astral-sh/uv:0.11.32 /uv /uvx /bin/
+ARG PYTHON_IMAGE=python:3.15-slim-bookworm
+FROM ${PYTHON_IMAGE} AS build
+COPY --from=ghcr.io/astral-sh/uv:0.13.9 /uv /uvx /bin/
 
 WORKDIR /app
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
@@ -8,7 +9,7 @@ COPY pyproject.toml uv.lock README.md ./
 COPY oai_lens ./oai_lens
 RUN uv sync --locked --no-dev --no-editable
 
-FROM python:3.12-slim-bookworm
+FROM ${PYTHON_IMAGE}
 
 RUN useradd --create-home --uid 10001 lens
 WORKDIR /app
