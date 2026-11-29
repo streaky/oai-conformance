@@ -14,7 +14,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
-import httpx
+import httpx2
 
 # Public OAuth application identifier used by Codex clients; this is not a client secret.
 _CLIENT_ID = "app_EMoamEEZ73f0CkXaXp7hrann"
@@ -82,10 +82,10 @@ def _credentials_from_token_response(document: dict[str, Any]) -> CodexCredentia
 
 def _token_request(data: dict[str, str]) -> dict[str, Any]:
     try:
-        response = httpx.post(_TOKEN_URL, data=data, timeout=30)
+        response = httpx2.post(_TOKEN_URL, data=data, timeout=30)
         response.raise_for_status()
         document = response.json()
-    except (httpx.HTTPError, json.JSONDecodeError) as error:
+    except (httpx2.HTTPError, json.JSONDecodeError) as error:
         raise ValueError(f"OpenAI OAuth token exchange failed: {error}") from error
     if not isinstance(document, dict):
         raise TypeError("OpenAI OAuth token endpoint returned an invalid response")

@@ -8,8 +8,7 @@ from datetime import UTC, datetime
 from time import monotonic
 from typing import TYPE_CHECKING, Any, Literal
 
-import httpx
-from openai import OpenAI
+from openai import DefaultHttpxClient, OpenAI
 
 from oai_lens.normalize import normalize
 from oai_lens.suites.openai_api import PROBES, Probe
@@ -71,7 +70,7 @@ def run(
 ) -> RunReport:
     """Run every registered probe against a configured target."""
     recorder = WireRecorder()
-    http_client = httpx.Client(
+    http_client = DefaultHttpxClient(
         event_hooks={
             "request": [recorder.on_request],
             "response": [recorder.on_response],
